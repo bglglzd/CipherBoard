@@ -6,6 +6,7 @@ import androidx.core.content.ContextCompat
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.checkVersionUpgrade
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
@@ -66,5 +67,35 @@ class KeyboardDefaultsTest {
             ContextCompat.getColor(context, R.color.gesture_trail_color_lxx_light),
             colors.get(ColorType.ACTION_KEY_BACKGROUND),
         )
+    }
+
+    @Test
+    fun upgradeFromEarlierVersionKeepsPreviousKeyboardLook() {
+        context.prefs().edit().putInt(Settings.PREF_VERSION_CODE, 50200).commit()
+        checkVersionUpgrade(context)
+        val prefs = context.prefs()
+        assertEquals(KeyboardTheme.THEME_LIGHT, prefs.getString(Settings.PREF_THEME_COLORS, null))
+        assertEquals(KeyboardTheme.THEME_DARK, prefs.getString(Settings.PREF_THEME_COLORS_NIGHT, null))
+        assertEquals(KeyboardTheme.STYLE_MATERIAL, prefs.getString(Settings.PREF_THEME_STYLE, null))
+        assertEquals(false, prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, true))
+    }
+
+    @Test
+    fun upgradeKeepsAnExplicitChoice() {
+        context.prefs().edit()
+            .putInt(Settings.PREF_VERSION_CODE, 50200)
+            .putString(Settings.PREF_THEME_COLORS, KeyboardTheme.THEME_SOFT_LIGHT)
+            .putBoolean(Settings.PREF_THEME_KEY_BORDERS, true)
+            .commit()
+        checkVersionUpgrade(context)
+        assertEquals(KeyboardTheme.THEME_SOFT_LIGHT, context.prefs().getString(Settings.PREF_THEME_COLORS, null))
+        assertEquals(true, context.prefs().getBoolean(Settings.PREF_THEME_KEY_BORDERS, false))
+    }
+
+    @Test
+    fun freshInstallWritesNoThemePrefs() {
+        checkVersionUpgrade(context)
+        assertEquals(false, context.prefs().contains(Settings.PREF_THEME_COLORS))
+        assertEquals(false, context.prefs().contains(Settings.PREF_THEME_STYLE))
     }
 }
