@@ -9,34 +9,33 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
-import helium314.keyboard.latin.utils.BackButton
+import helium314.keyboard.latin.utils.LocalBrandPalette
 import helium314.keyboard.latin.utils.Theme
+import helium314.keyboard.secure.home.ui.GroupCard
+import helium314.keyboard.secure.home.ui.LargeTitleScaffold
+import helium314.keyboard.secure.home.ui.PrimaryActionButton
+import helium314.keyboard.secure.home.ui.RowDivider
+import helium314.keyboard.secure.home.ui.SectionHeader
+import helium314.keyboard.secure.home.ui.TitleAction
 
 /** Offline update guidance. Network access and APK installation remain outside CipherBoard. */
 class UpdateInfoActivity : FragmentActivity() {
@@ -69,7 +68,6 @@ class UpdateInfoActivity : FragmentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun UpdateInfoScreen(
     versionName: String,
@@ -83,78 +81,84 @@ private fun UpdateInfoScreen(
         R.string.cipherboard_updates_step_allow_installs,
     )
 
-    Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.cipherboard_updates_title)) },
-                navigationIcon = { BackButton(onBack) },
-                windowInsets = WindowInsets(0),
+    LargeTitleScaffold(
+        title = stringResource(R.string.cipherboard_updates_title),
+        actions = {
+            TitleAction(
+                ImageVector.vectorResource(R.drawable.ic_arrow_back),
+                stringResource(R.string.spoken_description_action_previous),
+                onBack,
             )
+            Spacer(Modifier.weight(1f))
         },
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(bottom = 32.dp),
-        ) {
-            item {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+    ) {
+        item(key = "intro") {
+            val palette = LocalBrandPalette.current
+            GroupCard {
+                Column(Modifier.fillMaxWidth().padding(20.dp)) {
                     Text(
                         stringResource(R.string.cipherboard_updates_offline_notice),
                         style = MaterialTheme.typography.bodyLarge,
+                        color = palette.ink,
                     )
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(14.dp))
                     Text(
                         stringResource(R.string.cipherboard_updates_current_version, versionName),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = palette.ink,
                     )
                 }
-                HorizontalDivider()
-                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+            }
+        }
+        item(key = "repository") {
+            SectionHeader(stringResource(R.string.cipherboard_updates_repository_title))
+            GroupCard {
+                Text(
+                    stringResource(R.string.cipherboard_updates_repository_url),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = FontFamily.Monospace,
+                    color = LocalBrandPalette.current.ink,
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            PrimaryActionButton(
+                stringResource(R.string.cipherboard_updates_open_repository),
+                onOpenRepository,
+                icon = ImageVector.vectorResource(R.drawable.cb_ic_update),
+            )
+        }
+        item(key = "obtainium") {
+            SectionHeader(stringResource(R.string.cipherboard_updates_obtainium_title))
+            GroupCard {
+                setupSteps.forEachIndexed { index, text ->
+                    if (index > 0) RowDivider()
                     Text(
-                        stringResource(R.string.cipherboard_updates_repository_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        text = stringResource(R.string.cipherboard_updates_numbered_step, index + 1, stringResource(text)),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = LocalBrandPalette.current.ink,
                     )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        stringResource(R.string.cipherboard_updates_repository_url),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontFamily = FontFamily.Monospace,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedButton(onClick = onOpenRepository, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.cipherboard_updates_open_repository))
-                    }
                 }
-                HorizontalDivider()
-                Text(
-                    stringResource(R.string.cipherboard_updates_obtainium_title),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                )
             }
-            itemsIndexed(setupSteps) { index, text ->
-                Text(
-                    text = stringResource(R.string.cipherboard_updates_numbered_step, index + 1, stringResource(text)),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-            item {
-                Spacer(Modifier.height(14.dp))
+        }
+        item(key = "warnings") {
+            val palette = LocalBrandPalette.current
+            Spacer(Modifier.height(16.dp))
+            GroupCard {
                 Text(
                     stringResource(R.string.cipherboard_updates_keep_data_warning),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    color = palette.danger,
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    stringResource(R.string.cipherboard_updates_signature_notice),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
+            Text(
+                stringResource(R.string.cipherboard_updates_signature_notice),
+                modifier = Modifier.fillMaxWidth().padding(start = 32.dp, end = 32.dp, top = 10.dp),
+                color = palette.secondary,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }

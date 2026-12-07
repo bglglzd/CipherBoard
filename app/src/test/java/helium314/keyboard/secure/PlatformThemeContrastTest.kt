@@ -15,6 +15,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.latin.R
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -31,6 +32,19 @@ class PlatformThemeContrastTest {
     @Test
     fun nativeSecureControlsAreLegibleInDarkMode() {
         assertNativeControlContrast(Configuration.UI_MODE_NIGHT_YES)
+    }
+
+    @Test
+    fun platformThemeUsesBrandColours() {
+        mapOf(
+            Configuration.UI_MODE_NIGHT_NO to (0xFFF1F3F9.toInt() to 0xFF0A1430.toInt()),
+            Configuration.UI_MODE_NIGHT_YES to (0xFF061024.toInt() to 0xFFEAF0FF.toInt()),
+        ).forEach { (nightMode, expected) ->
+            val context = themedContext(nightMode)
+            assertEquals(expected.first, context.resolveColor(android.R.attr.colorBackground), "ground $nightMode")
+            assertEquals(expected.first, context.resolveColor(android.R.attr.windowBackground), "window $nightMode")
+            assertEquals(expected.second, TextView(context).currentTextColor, "ink $nightMode")
+        }
     }
 
     private fun assertNativeControlContrast(nightMode: Int) {

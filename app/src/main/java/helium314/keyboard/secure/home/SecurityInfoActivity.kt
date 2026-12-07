@@ -4,33 +4,37 @@ package helium314.keyboard.secure.home
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import helium314.keyboard.latin.R
-import helium314.keyboard.latin.utils.BackButton
+import helium314.keyboard.latin.utils.LocalBrandPalette
 import helium314.keyboard.latin.utils.Theme
+import helium314.keyboard.secure.home.ui.GroupCard
+import helium314.keyboard.secure.home.ui.LargeTitleScaffold
+import helium314.keyboard.secure.home.ui.RowDivider
+import helium314.keyboard.secure.home.ui.SectionHeader
+import helium314.keyboard.secure.home.ui.TitleAction
 
 /** Plain-language statement of CipherBoard's protection boundary and residual risks. */
 class SecurityInfoActivity : FragmentActivity() {
@@ -47,7 +51,6 @@ class SecurityInfoActivity : FragmentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SecurityInfoScreen(onBack: () -> Unit) {
     val protections = listOf(
@@ -68,55 +71,58 @@ private fun SecurityInfoScreen(onBack: () -> Unit) {
         R.string.cipherboard_security_limit_defects,
     )
 
-    Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.cipherboard_security_title)) },
-                navigationIcon = { BackButton(onBack) },
-                windowInsets = WindowInsets(0),
+    LargeTitleScaffold(
+        title = stringResource(R.string.cipherboard_security_title),
+        actions = {
+            TitleAction(
+                ImageVector.vectorResource(R.drawable.ic_arrow_back),
+                stringResource(R.string.spoken_description_action_previous),
+                onBack,
             )
+            Spacer(Modifier.weight(1f))
         },
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(bottom = 32.dp),
-        ) {
-            item {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+    ) {
+        item(key = "intro") {
+            val palette = LocalBrandPalette.current
+            GroupCard {
+                Column(Modifier.fillMaxWidth().padding(20.dp)) {
                     Text(
                         stringResource(R.string.cipherboard_security_intro),
                         style = MaterialTheme.typography.bodyLarge,
+                        color = palette.ink,
                     )
                     Spacer(Modifier.height(10.dp))
                     Text(
                         stringResource(R.string.cipherboard_security_pairing_warning),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.secondary,
                     )
                 }
-                HorizontalDivider()
-                SectionTitle(R.string.cipherboard_security_protects_title)
             }
-            items(protections) { BulletText(it) }
-            item {
-                Spacer(Modifier.height(12.dp))
-                HorizontalDivider()
-                SectionTitle(R.string.cipherboard_security_limits_title)
-            }
-            items(limitations) { BulletText(it) }
-            item {
-                Spacer(Modifier.height(16.dp))
-                HorizontalDivider()
-                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp)) {
+        }
+        item(key = "protections") {
+            SectionHeader(stringResource(R.string.cipherboard_security_protects_title))
+            BulletCard(protections, LocalBrandPalette.current.success)
+        }
+        item(key = "limitations") {
+            SectionHeader(stringResource(R.string.cipherboard_security_limits_title))
+            BulletCard(limitations, LocalBrandPalette.current.warning)
+        }
+        item(key = "audit") {
+            val palette = LocalBrandPalette.current
+            Spacer(Modifier.height(24.dp))
+            GroupCard {
+                Column(Modifier.fillMaxWidth().padding(20.dp)) {
                     Text(
                         stringResource(R.string.cipherboard_security_audit_notice),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.error,
+                        color = palette.danger,
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(
                         stringResource(R.string.cipherboard_security_high_risk),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.secondary,
                     )
                 }
             }
@@ -124,20 +130,22 @@ private fun SecurityInfoScreen(onBack: () -> Unit) {
     }
 }
 
+/** One card of statements, each led by a small dot in [dotColor]. */
 @Composable
-private fun SectionTitle(text: Int) {
-    Text(
-        stringResource(text),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-        style = MaterialTheme.typography.titleMedium,
-    )
-}
-
-@Composable
-private fun BulletText(text: Int) {
-    Text(
-        text = "\u2022 ${stringResource(text)}",
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
-        style = MaterialTheme.typography.bodyLarge,
-    )
+private fun BulletCard(texts: List<Int>, dotColor: Color) {
+    GroupCard {
+        texts.forEachIndexed { index, text ->
+            if (index > 0) RowDivider(startInset = 36.dp)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Box(Modifier.padding(top = 8.dp).size(8.dp).background(dotColor, CircleShape))
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    stringResource(text),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = LocalBrandPalette.current.ink,
+                )
+            }
+        }
+    }
 }

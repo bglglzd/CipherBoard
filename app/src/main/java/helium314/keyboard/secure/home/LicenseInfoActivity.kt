@@ -5,39 +5,45 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import helium314.keyboard.latin.R
-import helium314.keyboard.latin.utils.BackButton
+import helium314.keyboard.latin.utils.LocalBrandPalette
 import helium314.keyboard.latin.utils.Theme
+import helium314.keyboard.secure.home.ui.GroupCard
+import helium314.keyboard.secure.home.ui.LargeTitleScaffold
+import helium314.keyboard.secure.home.ui.RowDivider
+import helium314.keyboard.secure.home.ui.SectionHeader
+import helium314.keyboard.secure.home.ui.TitleAction
 
 /** Offline license, corresponding-source, and upstream attribution viewer. */
 class LicenseInfoActivity : FragmentActivity() {
@@ -68,7 +74,6 @@ private val licenseDocuments = listOf(
     LicenseDocument(R.string.cipherboard_licenses_cc, "licenses/LICENSE-CC-BY-SA-4.0"),
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LicenseInfoScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -79,58 +84,74 @@ private fun LicenseInfoScreen(onBack: () -> Unit) {
         }.getOrElse { context.getString(R.string.cipherboard_licenses_read_failed) }
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.cipherboard_licenses_title)) },
-                navigationIcon = { BackButton(onBack) },
-                windowInsets = WindowInsets(0),
+    LargeTitleScaffold(
+        title = stringResource(R.string.cipherboard_licenses_title),
+        actions = {
+            TitleAction(
+                ImageVector.vectorResource(R.drawable.ic_arrow_back),
+                stringResource(R.string.spoken_description_action_previous),
+                onBack,
             )
+            Spacer(Modifier.weight(1f))
         },
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(bottom = 32.dp),
-        ) {
-            item {
+    ) {
+        item(key = "source-notice") {
+            GroupCard {
                 Text(
                     stringResource(R.string.cipherboard_licenses_source_notice),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(20.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LocalBrandPalette.current.secondary,
                 )
-                HorizontalDivider()
             }
-            items(licenseDocuments, key = { it.assetName }) { item ->
-                Column(
-                    Modifier.fillMaxWidth().clickable { selected = item }.padding(horizontal = 20.dp, vertical = 12.dp),
-                ) {
-                    Text(
-                        stringResource(item.title),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (selected == item) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                    )
+        }
+        item(key = "documents") {
+            Spacer(Modifier.height(16.dp))
+            GroupCard {
+                licenseDocuments.forEachIndexed { index, item ->
+                    if (index > 0) RowDivider()
+                    DocumentRow(item, selected == item) { selected = item }
                 }
             }
-            item {
-                HorizontalDivider()
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    stringResource(selected.title),
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                )
+        }
+        item(key = "document") {
+            SectionHeader(stringResource(selected.title))
+            GroupCard {
                 Text(
                     document,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
+                    color = LocalBrandPalette.current.ink,
                 )
             }
+        }
+    }
+}
+
+/** A document choice; the title wraps, and the open one is accent-coloured with a dot. */
+@Composable
+private fun DocumentRow(document: LicenseDocument, isSelected: Boolean, onClick: () -> Unit) {
+    val palette = LocalBrandPalette.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(document.title),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            ),
+            color = if (isSelected) palette.accent else palette.ink,
+        )
+        if (isSelected) {
+            Spacer(Modifier.width(12.dp))
+            Box(Modifier.size(8.dp).background(palette.accent, CircleShape))
         }
     }
 }

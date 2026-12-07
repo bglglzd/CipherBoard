@@ -13,7 +13,7 @@
     </style>
 
     <style name="AlertDialogTheme" parent="@style/CipherBoardAlertDialogThemeBase">
-        <item name="android:colorBackgroundFloating">@color/dialog_background</item>
+        <item name="android:colorBackgroundFloating">@color/brand_card</item>
         <item name="android:dialogCornerRadius">28dp</item>
     </style>
 
