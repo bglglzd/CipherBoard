@@ -6,6 +6,7 @@ import helium314.keyboard.latin.utils.BrandColors
 import helium314.keyboard.secure.home.ui.PillTone
 import helium314.keyboard.secure.home.ui.pillColors
 import kotlin.test.Test
+import org.cipherboard.securestorage.KeystoreSecurityLevel
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -31,5 +32,13 @@ class ContactStatusToneTest {
                 assertTrue(ratio >= 4.5, "$tone in ${if (palette == BrandColors.Dark) "dark" else "light"}: $ratio")
             }
         }
+    }
+
+    @Test
+    fun weakKeystoreLevelsAreAWarning() {
+        assertEquals(PillTone.ACCENT, KeystoreSecurityLevel.STRONGBOX.pillTone())
+        assertEquals(PillTone.ACCENT, KeystoreSecurityLevel.TRUSTED_ENVIRONMENT.pillTone())
+        assertEquals(PillTone.WARNING, KeystoreSecurityLevel.SOFTWARE.pillTone())
+        assertEquals(PillTone.WARNING, KeystoreSecurityLevel.UNKNOWN.pillTone())
     }
 }

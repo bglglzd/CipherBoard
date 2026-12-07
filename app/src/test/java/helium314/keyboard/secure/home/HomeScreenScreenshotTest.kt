@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import com.github.takahirom.roborazzi.captureRoboImage
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.Theme
+import org.cipherboard.securestorage.KeystoreSecurityLevel
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -47,7 +48,7 @@ class HomeScreenScreenshotTest {
             contacts = listOf(
                 contact("long", "Александра Константиновна Преображенская-Ли", ContactStatus.PAIRING_REQUIRED),
             ) + (1..11).map { contact("c$it", "Контакт номер $it", ContactStatus.entries[it % ContactStatus.entries.size]) },
-            securityLevel = "StrongBox",
+            securityLevel = KeystoreSecurityLevel.STRONGBOX,
         ),
         dark = false,
         locale = "ru",
@@ -62,7 +63,7 @@ class HomeScreenScreenshotTest {
                 contact("mark", "Mark", ContactStatus.KEY_CHANGED),
                 contact("sam", "Sam", ContactStatus.SESSION_ERROR),
             ),
-            securityLevel = "StrongBox",
+            securityLevel = KeystoreSecurityLevel.STRONGBOX,
         ),
         dark = true,
         locale = "en",
@@ -80,7 +81,7 @@ class HomeScreenScreenshotTest {
             contact("mark", names.mark, ContactStatus.UNVERIFIED),
             contact("sam", names.sam, ContactStatus.PAIRING_REQUIRED),
         ),
-        securityLevel = "StrongBox",
+        securityLevel = KeystoreSecurityLevel.STRONGBOX,
     )
 
     private fun contact(token: String, name: String, status: ContactStatus) = ContactUiModel(token, name, status)

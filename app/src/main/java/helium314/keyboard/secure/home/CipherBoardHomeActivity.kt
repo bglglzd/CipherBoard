@@ -163,7 +163,7 @@ class CipherBoardHomeActivity : FragmentActivity() {
 
     private fun handleUnlockAction(action: VaultUnlockAction) {
         when (action) {
-            is VaultUnlockAction.Unlocked -> refreshState(securityLevelLabel(action.protectionInfo.securityLevel))
+            is VaultUnlockAction.Unlocked -> refreshState(action.protectionInfo.securityLevel)
             is VaultUnlockAction.AuthenticationRequired -> authenticate(action)
             is VaultUnlockAction.CryptoObjectAuthenticationRequired -> authenticate(action)
             is VaultUnlockAction.KeyInvalidated -> {
@@ -277,7 +277,7 @@ class CipherBoardHomeActivity : FragmentActivity() {
             }
     }
 
-    private fun refreshState(securityLevel: String? = null) {
+    private fun refreshState(securityLevel: KeystoreSecurityLevel? = null) {
         if (!runtime.isVaultUnlocked) {
             releaseContactTokens(screenState.value)
             screenState.value = HomeScreenState.Locked()
@@ -365,14 +365,6 @@ class CipherBoardHomeActivity : FragmentActivity() {
         screenState.value = HomeScreenState.Locked(getString(message), isCritical = false)
     }
 
-    private fun securityLevelLabel(level: KeystoreSecurityLevel): String = getString(
-        when (level) {
-            KeystoreSecurityLevel.STRONGBOX -> R.string.cipherboard_home_keystore_strongbox
-            KeystoreSecurityLevel.TRUSTED_ENVIRONMENT -> R.string.cipherboard_home_keystore_tee
-            KeystoreSecurityLevel.SOFTWARE -> R.string.cipherboard_home_keystore_software
-            KeystoreSecurityLevel.UNKNOWN -> R.string.cipherboard_home_keystore_unknown
-        },
-    )
 
     private fun OwnerIdentitySummary.toUiModel(): OwnerUiModel {
         val bytes = identityFingerprint()
@@ -439,7 +431,7 @@ internal sealed interface HomeScreenState {
     data class Ready(
         val owner: OwnerUiModel,
         val contacts: List<ContactUiModel>,
-        val securityLevel: String?,
+        val securityLevel: KeystoreSecurityLevel?,
     ) : HomeScreenState
 }
 
@@ -461,6 +453,19 @@ internal fun ContactStatus.tone(): PillTone = when (this) {
     ContactStatus.UNVERIFIED -> PillTone.WARNING
     ContactStatus.PAIRING_REQUIRED -> PillTone.NEUTRAL
     ContactStatus.KEY_CHANGED, ContactStatus.SESSION_ERROR -> PillTone.DANGER
+}
+
+/** Keys outside secure hardware are weaker: show them as a warning, not as a plain fact. */
+internal fun KeystoreSecurityLevel.pillTone(): PillTone = when (this) {
+    KeystoreSecurityLevel.STRONGBOX, KeystoreSecurityLevel.TRUSTED_ENVIRONMENT -> PillTone.ACCENT
+    KeystoreSecurityLevel.SOFTWARE, KeystoreSecurityLevel.UNKNOWN -> PillTone.WARNING
+}
+
+private fun KeystoreSecurityLevel.labelRes(): Int = when (this) {
+    KeystoreSecurityLevel.STRONGBOX -> R.string.cipherboard_home_keystore_strongbox
+    KeystoreSecurityLevel.TRUSTED_ENVIRONMENT -> R.string.cipherboard_home_keystore_tee
+    KeystoreSecurityLevel.SOFTWARE -> R.string.cipherboard_home_keystore_software
+    KeystoreSecurityLevel.UNKNOWN -> R.string.cipherboard_home_keystore_unknown
 }
 
 private fun ContactStatus.label(): Int = when (this) {
@@ -810,10 +815,13 @@ private fun IdentityCard(state: HomeScreenState.Ready) {
                     color = palette.secondary,
                 )
                 // Under the text, not trailing: a trailing pill breaks words at large font scales.
-                state.securityLevel?.let {
-                    Spacer(Modifier.height(6.dp))
-                    StatusPill(it, PillTone.ACCENT)
-                }
+                Spacer(Modifier.height(6.dp))
+                StatusPill(
+                    state.securityLevel?.let {
+                        stringResource(R.string.cipherboard_home_vault_unlocked_level, stringResource(it.labelRes()))
+                    } ?: stringResource(R.string.cipherboard_home_vault_unlocked),
+                    state.securityLevel?.pillTone() ?: PillTone.ACCENT,
+                )
             }
         }
         RowDivider(startInset = 0.dp)
