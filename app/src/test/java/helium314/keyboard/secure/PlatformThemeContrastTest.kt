@@ -59,6 +59,12 @@ class PlatformThemeContrastTest {
         }
     }
 
+    @Test
+    fun directionalGlyphsMirrorInRtl() {
+        val context = themedContext(Configuration.UI_MODE_NIGHT_NO)
+        assertTrue(context.getDrawable(R.drawable.cb_ic_chevron)!!.isAutoMirrored, "chevron must mirror in RTL")
+    }
+
     private fun assertNativeControlContrast(nightMode: Int) {
         val context = themedContext(nightMode)
         val background = context.resolveColor(android.R.attr.colorBackground)
