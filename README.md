@@ -1,11 +1,8 @@
 <p align="center">
-  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="120" height="120" alt="CipherBoard application icon">
+  <img src="docs/images/banner.png" width="100%" alt="CipherBoard: write privately, send anywhere. Offline with no network permission, in-person QR pairing, open source under GPL-3.0.">
 </p>
 
-<h1 align="center">CipherBoard</h1>
-
 <p align="center">
-  <strong>Write privately. Send anywhere.</strong><br>
   An offline encrypted Android keyboard for physically QR-paired messaging.
 </p>
 
@@ -37,6 +34,10 @@ CipherBoard turns the keyboard into a protected compose-and-read surface. Two
 people pair in person, verify the same Safety Number, and exchange encrypted
 text through any app that can carry text. There are no CipherBoard accounts,
 servers, phone numbers, or network requests.
+
+<p align="center">
+  <img src="docs/images/screenshots-strip.png" width="100%" alt="CipherBoard home screen in light and dark themes with invented contacts Anya, Mark and Sam, and the keyboard in its soft light and soft dark themes.">
+</p>
 
 > [!WARNING]
 > CipherBoard is pre-1.0 security-sensitive software. It uses reviewed

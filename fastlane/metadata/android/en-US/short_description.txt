@@ -1,1 +1,1 @@
-Customizable open-source keyboard
+Offline encrypted keyboard. Pair in person by QR, send through any app.

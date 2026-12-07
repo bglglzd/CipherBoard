@@ -32,6 +32,11 @@ class HomeScreenScreenshotTest {
 
     @Test fun locked_light_en() = capture("locked_light_en", HomeScreenState.Locked(), dark = false, locale = "en")
 
+    @Test fun locked_light_ru() = capture("locked_light_ru", HomeScreenState.Locked(), dark = false, locale = "ru")
+
+    @Test fun create_identity_dark_ru() =
+        capture("create_identity_dark_ru", HomeScreenState.IdentityRequired(), dark = true, locale = "ru")
+
     @Test fun create_identity_dark_en() =
         capture("create_identity_dark_en", HomeScreenState.IdentityRequired(), dark = true, locale = "en")
 
