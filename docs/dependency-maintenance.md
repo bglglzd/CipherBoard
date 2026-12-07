@@ -9,9 +9,9 @@ AGP 8.13.2, Temurin 21 and its existing runtime permissions.
 | Gradle | 8.14.6, verified distribution and regenerated wrapper | Security fixes on the existing supported 8.14 line. |
 | Kotlin | 2.3.21 for compiler, Compose and serialization plugins | Aligned patch update within the existing AGP compatibility range. |
 | AndroidX | Core 1.18.0, Fragment 1.9.1 | Published AAR metadata fits minSdk 23 / compileSdk 36 / AGP 8.13.2. |
-| Tests | Robolectric 4.17, Mockito 5.24.0, proptest 1.11.0 | Compatible test tools; Robolectric brings patched Bouncy Castle 1.85. |
+| Tests | Robolectric 4.17, Mockito 5.24.0, proptest 1.12.0 | Compatible test tools; Robolectric brings patched Bouncy Castle 1.85. |
 | Unit-test JVM | Robolectric's documented JDK 17+ module openings | Applied only to the three Robolectric unit-test JVMs; no Android/runtime permission change. |
-| Test-only Guava | 33.7.2-jre constraint in all three Robolectric modules | Robolectric 4.17 still requests affected 33.6.0-jre; the floor addresses GHSA-xxph-c9ww-hj94. It does not add Guava to APK runtime. |
+| Test-only Guava | 33.8.0-jre constraint in all three Robolectric modules | Robolectric 4.17 still requests affected 33.6.0-jre; the floor addresses GHSA-xxph-c9ww-hj94. It does not add Guava to APK runtime. |
 | CI actions | Verified full-SHA checkout, Java, Python and CodeQL pins | Supported upstream releases; Python 3.12 and Java 21 toolchains remain selected. |
 
 The packageable application graphs remain strictly locked. Refresh all of them

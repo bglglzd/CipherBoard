@@ -13,10 +13,10 @@ crate-type = ["cdylib", "rlib"]
 cipherboard-crypto = { path = "../native" }
 jni = { version = "=0.21.1", default-features = false }
 minicbor = { version = "=0.25.1", features = ["std"] }
-zeroize = "=1.9.0"
+zeroize = "=1.9.2"
 
 [dev-dependencies]
-proptest = "=1.11.0"
+proptest = "=1.12.0"
 
 [profile.release]
 codegen-units = 1
