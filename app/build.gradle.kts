@@ -413,7 +413,7 @@ dependencies {
     testImplementation("org.mockito:mockito-core:5.24.0")
     testImplementation("org.robolectric:robolectric:4.17")
     constraints {
-        testImplementation("com.google.guava:guava:33.7.2-jre") {
+        testImplementation("com.google.guava:guava:33.8.0-jre") {
             because("Robolectric's older transitive Guava is affected by GHSA-xxph-c9ww-hj94")
         }
     }
@@ -424,6 +424,6 @@ dependencies {
     androidTestImplementation("androidx.test:core:1.7.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.concurrent:concurrent-futures-ktx:1.2.0")
-    androidTestImplementation("com.google.errorprone:error_prone_annotations:2.36.0")
+    androidTestImplementation("com.google.errorprone:error_prone_annotations:2.53.0")
     "debugImplementation"("androidx.concurrent:concurrent-futures-ktx:1.2.0")
 }
