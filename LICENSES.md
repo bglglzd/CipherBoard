@@ -126,7 +126,7 @@ graphs are fixed by `crypto-core/native/Cargo.lock` and
 | serde / derive | 1.0.229 | MIT OR Apache-2.0 |
 | serde_json | 1.0.157 | MIT OR Apache-2.0 |
 | sha2 | 0.10.9 / 0.11.1 | MIT OR Apache-2.0 |
-| zeroize / derive | 1.9.0 / 1.5.0 | Apache-2.0 OR MIT |
+| zeroize / derive | 1.9.2 / 1.5.0 | Apache-2.0 OR MIT |
 | curve25519-dalek | 5.1.0 | BSD-3-Clause |
 | ed25519-dalek | 3.0.0 | BSD-3-Clause |
 | x25519-dalek | 3.0.0 | BSD-3-Clause |
@@ -153,7 +153,7 @@ These are not intended to be packaged in the release APK:
 | cargo-ndk | 4.1.2 used by the verified environment | MIT OR Apache-2.0 |
 | cargo-fuzz | 0.13.2 | MIT OR Apache-2.0 |
 | libfuzzer-sys | 0.4.13 | MIT OR Apache-2.0 |
-| proptest | 1.11.0 | MIT OR Apache-2.0 |
+| proptest | 1.12.0 | MIT OR Apache-2.0 |
 | winnow (host proc-macro graph) | 0.7.15 / 1.0.3 | MIT |
 | JUnit 4 | 4.13.2 | EPL-1.0 |
 | Mockito | 5.24.0 | MIT |
