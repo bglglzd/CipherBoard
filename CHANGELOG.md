@@ -6,6 +6,13 @@ Pre-1.0 releases may contain compatibility changes that require re-pairing.
 
 ## Unreleased
 
+- Keep offline dictation listening through natural pauses: it now finishes
+  after six seconds of silence (was 0.7 seconds after a Vosk endpoint) or on a
+  tap, with a five-minute hard limit instead of 60 seconds.
+  The silence window also runs before the first phrase, so an unused
+  microphone closes after six seconds.
+- Add "Soft light" and "Soft dark" color themes with distinct letter and
+  function keys, listed first in the color picker.
 - Make clipboard instrumentation establish its owned foreground task and sample
   focus on the UI thread, with bounded diagnostics and three required fresh
   launch cycles. Restore captured test clipboard state during cleanup.

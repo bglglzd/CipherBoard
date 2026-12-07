@@ -468,7 +468,7 @@ requested only when the user explicitly starts local QR scanning.
 an ordinary-field microphone tap, used by the local Vosk recognizer, and is not
 available in email/password fields or any CipherBoard editor. Audio and partial
 hypotheses are not written to storage or logs, recognition stops after a second
-tap or 60 seconds, and all language models are already in the APK. GrapheneOS
+tap, six seconds of silence, or a five-minute hard limit, and all language models are already in the APK. GrapheneOS
 Network denial is defense in depth and not a substitute for removing network
 permission and network-capable dependencies.
 

@@ -262,7 +262,8 @@ input, packaged offline voice input, numbers, symbols, emoji search/recents,
 combining Unicode, multiline enter, delete/selection, landscape, one-handed
 mode, light/dark themes, dynamic color option, large fonts, and IME restart.
 For voice, grant/deny/revoke the microphone, dictate both languages, switch
-fields and layouts while loading/listening, exercise the 60-second limit, and
+fields and layouts while loading/listening, exercise the six-second silence auto-finish
+(including silence before the first phrase) and the five-minute limit, and
 verify no audio file/log/network traffic is produced. Test against a local host
 app with single-line, multiline, SMS-like, Telegram-like, RTL, email, password,
 and CipherBoard-owned `EditorInfo` configurations. Ordinary behavior may retain upstream features;

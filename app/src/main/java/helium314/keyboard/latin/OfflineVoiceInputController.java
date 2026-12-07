@@ -37,7 +37,7 @@ final class OfflineVoiceInputController {
     private enum State { IDLE, LOADING, LISTENING, STOPPING }
 
     private static final float SAMPLE_RATE = 16_000.0f;
-    private static final long MAX_LISTENING_MILLIS = 60_000L;
+    private static final long MAX_LISTENING_MILLIS = 300_000L;
     private static final int MAX_TRANSCRIPT_CHARS = 20_000;
     private static final int MAX_SEGMENTS = 256;
 
@@ -137,6 +137,8 @@ final class OfflineVoiceInputController {
             callback.showVoiceUi(R.string.offline_voice_listening, "", true);
             listeningTimeout = () -> stopForResult(session);
             mainHandler.postDelayed(listeningTimeout, MAX_LISTENING_MILLIS);
+            // Silence before the first phrase must also close the microphone.
+            scheduleAutoFinish(session);
         } catch (Exception | LinkageError exception) {
             fail(session, R.string.offline_voice_microphone_error);
         }
@@ -298,13 +300,20 @@ final class OfflineVoiceInputController {
         public void onResult(final String hypothesis) {
             if (session != generation || state != State.LISTENING) return;
             final String text = OfflineVoiceTextKt.parseOfflineVoiceResult(hypothesis);
-            if (text == null) return;
+            if (text == null) {
+                // A noise partial cancelled the silence timer but produced no words: re-arm it.
+                partialText = "";
+                callback.showVoiceUi(
+                        R.string.offline_voice_listening, currentTranscript(""), true);
+                scheduleAutoFinish(session);
+                return;
+            }
             addSegment(hypothesis);
             partialText = "";
             callback.showVoiceUi(
                     R.string.offline_voice_listening, currentTranscript(""), true);
             // Vosk emits a result after its local endpoint detector sees trailing silence.
-            // Keep a short grace interval so a natural pause does not cut off the next phrase.
+            // Keep listening through natural pauses; only a long silence finishes dictation.
             scheduleAutoFinish(session);
         }
 
