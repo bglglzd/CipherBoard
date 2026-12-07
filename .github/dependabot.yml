@@ -10,9 +10,6 @@ updates:
     open-pull-requests-limit: 3
     cooldown:
       default-days: 7
-      semver-major-days: 30
-      semver-minor-days: 14
-      semver-patch-days: 7
     commit-message:
       prefix: deps(actions)
     labels:
