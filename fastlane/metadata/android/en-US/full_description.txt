@@ -6,7 +6,7 @@ Two people pair in person: each scans the other's QR code and both compare the s
 <li>Offline by design: no network permission, no accounts, no servers, no analytics.</li>
 <li>In-person QR pairing and a Safety Number you compare face to face.</li>
 <li>Private drafts stay in the keyboard; the other app gets only ciphertext.</li>
-<li>A full keyboard for everyday typing, with gesture typing and offline voice typing.</li>
+<li>A full keyboard for everyday typing, with offline voice typing and optional gesture typing (needs a separately installed library).</li>
 <li>Open source under GPL-3.0.</li>
 </ul>
 
