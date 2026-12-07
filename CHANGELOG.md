@@ -23,6 +23,9 @@ Pre-1.0 releases may contain compatibility changes that require re-pairing.
   own screens, and a new README banner, screenshots and store listing.
   New installs start with the Soft themes and rounded keys; upgrades from
   0.5.2 and older keep their current keyboard look.
+- Show the language switch key by default, on the right of the bottom row
+  between the period and the action key. It still appears only when more
+  than one language is enabled, and the setting can turn it off.
 - Make clipboard instrumentation establish its owned foreground task and sample
   focus on the UI thread, with bounded diagnostics and three required fresh
   launch cycles. Restore captured test clipboard state during cleanup.

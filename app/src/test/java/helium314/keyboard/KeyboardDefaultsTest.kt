@@ -16,6 +16,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.json.JSONArray
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -44,6 +45,23 @@ class KeyboardDefaultsTest {
         assertEquals(KeyboardTheme.THEME_SOFT_DARK, Defaults.PREF_THEME_COLORS_NIGHT)
         assertEquals(true, Defaults.PREF_THEME_KEY_BORDERS)
         assertEquals(KeyboardTheme.STYLE_ROUNDED, Defaults.PREF_THEME_STYLE)
+    }
+
+    @Test
+    fun languageSwitchKeyIsShownByDefault() {
+        // The key still only appears when more than one language is enabled.
+        assertEquals(true, Defaults.PREF_SHOW_LANGUAGE_SWITCH_KEY)
+    }
+
+    @Test
+    fun languageSwitchKeySitsBetweenPeriodAndAction() {
+        val json = context.assets.open("layouts/functional/functional_keys.json").bufferedReader().use { it.readText() }
+        val bottomRow = JSONArray(json).getJSONArray(1)
+        val order = (0 until bottomRow.length()).map { bottomRow.getJSONObject(it).toString() }
+        val period = order.indexOfFirst { "\"period\"" in it }
+        val language = order.indexOfFirst { "\"language_switch\"" in it }
+        val action = order.indexOfFirst { "\"action\"" in it }
+        assertEquals(listOf(period + 1, action - 1), listOf(language, language), "bottom row: $order")
     }
 
     @Test
