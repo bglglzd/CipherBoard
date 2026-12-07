@@ -4,8 +4,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "04:17"
       timezone: Etc/UTC
     open-pull-requests-limit: 3
@@ -27,8 +26,7 @@ updates:
   - package-ecosystem: gradle
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "04:37"
       timezone: Etc/UTC
     open-pull-requests-limit: 3
@@ -49,6 +47,11 @@ updates:
         update-types:
           - minor
           - patch
+      gradle-major:
+        patterns:
+          - "*"
+        update-types:
+          - major
 
   - package-ecosystem: cargo
     directories:
@@ -56,8 +59,7 @@ updates:
       - /crypto-core/native/fuzz
       - /crypto-core/jni
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "04:57"
       timezone: Etc/UTC
     open-pull-requests-limit: 3
@@ -78,3 +80,8 @@ updates:
         update-types:
           - minor
           - patch
+      rust-major:
+        patterns:
+          - "*"
+        update-types:
+          - major
