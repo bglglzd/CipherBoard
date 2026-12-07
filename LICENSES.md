@@ -124,10 +124,10 @@ graphs are fixed by `crypto-core/native/Cargo.lock` and
 | base64 | 0.22.1 / 0.23.1 | MIT OR Apache-2.0 |
 | getrandom | 0.2.16 / 0.4.3 | MIT OR Apache-2.0 |
 | serde / derive | 1.0.229 | MIT OR Apache-2.0 |
-| serde_json | 1.0.151 | MIT OR Apache-2.0 |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 |
 | sha2 | 0.10.9 / 0.11.1 | MIT OR Apache-2.0 |
 | zeroize / derive | 1.9.0 / 1.5.0 | Apache-2.0 OR MIT |
-| curve25519-dalek | 5.0.0 | BSD-3-Clause |
+| curve25519-dalek | 5.1.0 | BSD-3-Clause |
 | ed25519-dalek | 3.0.0 | BSD-3-Clause |
 | x25519-dalek | 3.0.0 | BSD-3-Clause |
 | subtle | 2.6.1 | BSD-3-Clause |
