@@ -47,6 +47,18 @@ class PlatformThemeContrastTest {
         }
     }
 
+    @Test
+    fun platformAccentIsBrandWhileKeyboardAutoAccentFollowsWallpaper() {
+        mapOf(
+            Configuration.UI_MODE_NIGHT_NO to (0xFF1F63F0.toInt() to android.R.color.system_accent1_600),
+            Configuration.UI_MODE_NIGHT_YES to (0xFF4D9BFF.toInt() to android.R.color.system_accent1_500),
+        ).forEach { (nightMode, expected) ->
+            val context = themedContext(nightMode)
+            assertEquals(expected.first, context.resolveColor(android.R.attr.colorAccent), "platform accent $nightMode")
+            assertEquals(context.getColor(expected.second), context.getColor(R.color.accent), "keyboard auto accent $nightMode")
+        }
+    }
+
     private fun assertNativeControlContrast(nightMode: Int) {
         val context = themedContext(nightMode)
         val background = context.resolveColor(android.R.attr.colorBackground)

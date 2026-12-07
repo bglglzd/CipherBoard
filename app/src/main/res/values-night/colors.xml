@@ -10,7 +10,7 @@
     <color name="keyboard_background">@color/keyboard_background_dark</color>
 
     <!-- Color resources for setup wizard, tutorial and settings -->
-    <color name="accent">#4D9BFF</color>
+    <color name="accent">@color/highlight_color_lxx_dark</color>
     <color name="setup_background">#FF303030</color>
     <color name="setup_step_background">#FF2D4260</color>
     <color name="setup_text_title">#FF5C94F1</color>
@@ -22,4 +22,5 @@
     <color name="brand_card">#0F1D3A</color>
     <color name="brand_ink">#EAF0FF</color>
     <color name="brand_secondary">#8FA0C4</color>
+    <color name="brand_accent">#4D9BFF</color>
 </resources>

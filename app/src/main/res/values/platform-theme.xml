@@ -7,7 +7,7 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
     <style name="CipherBoardPlatformActivityThemeBase" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorAccent">@color/brand_accent</item>
 
         <item name="android:statusBarColor">@color/brand_ground</item>
         <item name="android:navigationBarColor">@color/navigation_bar_color</item>
@@ -29,7 +29,7 @@
     </style>
 
     <style name="CipherBoardAlertDialogThemeBase" parent="@android:style/Theme.Material.Dialog.Alert">
-        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorAccent">@color/brand_accent</item>
         <item name="android:background">@color/brand_card</item>
         <item name="android:colorBackground">@color/brand_card</item>
         <item name="android:textColor">@color/brand_ink</item>
