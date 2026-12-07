@@ -16,6 +16,7 @@ tools/*.txt
 *.diff
 *.sh
 !scripts/*.sh
+!art/*/*.sh
 target
 /dist/
 __pycache__/

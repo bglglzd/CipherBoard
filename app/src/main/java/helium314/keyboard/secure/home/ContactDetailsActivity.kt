@@ -8,32 +8,30 @@ import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,16 +39,29 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import helium314.keyboard.latin.R
+import helium314.keyboard.secure.home.ui.GroupCard
+import helium314.keyboard.secure.home.ui.InitialAvatar
+import helium314.keyboard.secure.home.ui.LargeTitleScaffold
+import helium314.keyboard.secure.home.ui.PrimaryActionButton
+import helium314.keyboard.secure.home.ui.RowDivider
+import helium314.keyboard.secure.home.ui.SectionHeader
+import helium314.keyboard.secure.home.ui.StatusPill
+import helium314.keyboard.secure.home.ui.TitleAction
 import helium314.keyboard.secure.pairing.PairingActivity
-import helium314.keyboard.latin.utils.BackButton
+import helium314.keyboard.latin.utils.LocalBrandPalette
 import helium314.keyboard.latin.utils.Theme
 import org.cipherboard.securekeyboard.runtime.SecureContactSummary
 import org.cipherboard.securekeyboard.runtime.SecureKeyboardRuntime
@@ -373,7 +384,6 @@ private sealed interface ContactDialog {
     data object Repair : ContactDialog
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ContactDetailsScreen(
     state: ContactScreenState,
@@ -393,52 +403,28 @@ private fun ContactDetailsScreen(
     onConfirmDelete: () -> Unit,
     onConfirmRepair: () -> Unit,
 ) {
-    Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.cipherboard_contact_title)) },
-                navigationIcon = { BackButton(onBack) },
-                windowInsets = WindowInsets(0),
+    val actions = ContactActions(onRename, onExportFingerprint, onVerify, onDestroySession, onDelete, onRepair)
+    LargeTitleScaffold(
+        title = stringResource(R.string.cipherboard_contact_title),
+        actions = {
+            TitleAction(
+                ImageVector.vectorResource(R.drawable.ic_arrow_back),
+                stringResource(R.string.spoken_description_action_previous),
+                onBack,
             )
+            Spacer(Modifier.weight(1f))
         },
-    ) { padding ->
+    ) {
         when (state) {
-            ContactScreenState.Loading -> CenteredMessage(padding, loading = true)
-            ContactScreenState.Locked -> CenteredMessage(
-                padding,
-                text = stringResource(R.string.cipherboard_contact_vault_locked),
-            )
-            ContactScreenState.Unavailable -> CenteredMessage(
-                padding,
-                text = stringResource(R.string.cipherboard_contact_unavailable),
-            )
-            is ContactScreenState.Busy -> state.contact?.let {
-                ContactContent(
-                    it,
-                    null,
-                    padding,
-                    true,
-                    onRename,
-                    onExportFingerprint,
-                    onVerify,
-                    onDestroySession,
-                    onDelete,
-                    onRepair,
-                )
-            } ?: CenteredMessage(padding, loading = true)
-            is ContactScreenState.Ready -> ContactContent(
-                state.contact,
-                state.error,
-                padding,
-                false,
-                onRename,
-                onExportFingerprint,
-                onVerify,
-                onDestroySession,
-                onDelete,
-                onRepair,
-            )
+            ContactScreenState.Loading -> loadingItem()
+            ContactScreenState.Locked -> messageItem(R.string.cipherboard_contact_vault_locked)
+            ContactScreenState.Unavailable -> messageItem(R.string.cipherboard_contact_unavailable)
+            is ContactScreenState.Busy -> if (state.contact != null) {
+                contactContent(state.contact, null, busy = true, actions)
+            } else {
+                loadingItem()
+            }
+            is ContactScreenState.Ready -> contactContent(state.contact, state.error, busy = false, actions)
         }
     }
 
@@ -456,139 +442,165 @@ private fun ContactDetailsScreen(
     }
 }
 
-@Composable
-private fun CenteredMessage(padding: PaddingValues, text: String? = null, loading: Boolean = false) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        if (loading) CircularProgressIndicator()
-        text?.let {
-            Text(it, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private class ContactActions(
+    val onRename: (String) -> Unit,
+    val onExportFingerprint: (String) -> Unit,
+    val onVerify: () -> Unit,
+    val onDestroySession: () -> Unit,
+    val onDelete: () -> Unit,
+    val onRepair: () -> Unit,
+)
+
+private fun LazyListScope.loadingItem() {
+    item(key = "loading") {
+        Box(Modifier.fillMaxWidth().padding(top = 96.dp), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = LocalBrandPalette.current.accent)
         }
     }
 }
 
-@Composable
-private fun ContactContent(
+private fun LazyListScope.messageItem(text: Int) {
+    item(key = "message") {
+        GroupCard {
+            Text(
+                stringResource(text),
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                color = LocalBrandPalette.current.secondary,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+    }
+}
+
+private fun LazyListScope.contactContent(
     contact: ContactDetailsUiModel,
     error: String?,
-    padding: PaddingValues,
     busy: Boolean,
-    onRename: (String) -> Unit,
-    onExportFingerprint: (String) -> Unit,
-    onVerify: () -> Unit,
-    onDestroySession: () -> Unit,
-    onDelete: () -> Unit,
-    onRepair: () -> Unit,
+    actions: ContactActions,
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(padding),
-        contentPadding = PaddingValues(bottom = 28.dp),
-    ) {
-        item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Text(contact.localName, style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(6.dp))
-                ContactStatusText(contact.status)
-                if (contact.status == ContactDetailsStatus.KEY_CHANGED) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        stringResource(R.string.cipherboard_contact_key_changed_warning),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-                error?.let {
-                    Spacer(Modifier.height(12.dp))
-                    Text(it, color = MaterialTheme.colorScheme.error)
-                }
-                Spacer(Modifier.height(14.dp))
-                OutlinedButton(
-                    onClick = { onRename(contact.localName) },
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.cipherboard_contact_rename))
-                }
+    item(key = "contact-header") {
+        ContactHeaderCard(contact, error, busy) { actions.onRename(contact.localName) }
+    }
+    item(key = "fingerprint") {
+        Spacer(Modifier.height(16.dp))
+        GroupCard {
+            DetailRow(R.string.cipherboard_contact_identity_fingerprint, contact.fingerprint, monospace = true)
+            RowDivider()
+            ActionRow(stringResource(R.string.cipherboard_contact_export_fingerprint), enabled = !busy) {
+                actions.onExportFingerprint(contact.fingerprint)
             }
-            HorizontalDivider()
         }
-        item {
-            DetailSection(R.string.cipherboard_contact_identity_fingerprint, contact.fingerprint, monospace = true)
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-                OutlinedButton(
-                    onClick = { onExportFingerprint(contact.fingerprint) },
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.cipherboard_contact_export_fingerprint))
-                }
-            }
-            DetailSection(R.string.cipherboard_contact_safety_number, contact.safetyNumber, monospace = true)
-            DetailSection(R.string.cipherboard_contact_safety_code, contact.safetyCode, monospace = true)
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-                Button(
-                    onClick = onVerify,
-                    enabled = !busy && contact.status in setOf(
-                        ContactDetailsStatus.UNVERIFIED,
-                        ContactDetailsStatus.VERIFIED,
-                        ContactDetailsStatus.KEY_CHANGED,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        stringResource(
-                            when (contact.status) {
-                                ContactDetailsStatus.VERIFIED -> R.string.cipherboard_contact_recheck_safety
-                                ContactDetailsStatus.KEY_CHANGED -> R.string.cipherboard_contact_trust_changed_key
-                                else -> R.string.cipherboard_contact_mark_verified
-                            },
-                        ),
-                    )
-                }
-                Text(
-                    stringResource(R.string.cipherboard_contact_verify_in_person),
-                    modifier = Modifier.padding(top = 8.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Spacer(Modifier.height(18.dp))
-            HorizontalDivider()
+    }
+    item(key = "safety") {
+        SectionHeader(stringResource(R.string.cipherboard_contact_verify_title))
+        GroupCard {
+            DetailRow(R.string.cipherboard_contact_safety_number, contact.safetyNumber, monospace = true)
+            RowDivider()
+            DetailRow(R.string.cipherboard_contact_safety_code, contact.safetyCode, monospace = true)
         }
-        item {
-            DetailSection(R.string.cipherboard_contact_paired_at, contact.pairedAt)
-            DetailSection(R.string.cipherboard_contact_last_active, contact.lastActiveAt)
-            DetailSection(R.string.cipherboard_contact_protocol, contact.protocolVersion.toString())
-            HorizontalDivider()
+        Spacer(Modifier.height(16.dp))
+        PrimaryActionButton(
+            text = stringResource(
+                when (contact.status) {
+                    ContactDetailsStatus.VERIFIED -> R.string.cipherboard_contact_recheck_safety
+                    ContactDetailsStatus.KEY_CHANGED -> R.string.cipherboard_contact_trust_changed_key
+                    else -> R.string.cipherboard_contact_mark_verified
+                },
+            ),
+            onClick = actions.onVerify,
+            icon = ImageVector.vectorResource(R.drawable.cb_ic_shield),
+            enabled = !busy && contact.status in setOf(
+                ContactDetailsStatus.UNVERIFIED,
+                ContactDetailsStatus.VERIFIED,
+                ContactDetailsStatus.KEY_CHANGED,
+            ),
+        )
+        Text(
+            stringResource(R.string.cipherboard_contact_verify_in_person),
+            modifier = Modifier.fillMaxWidth().padding(start = 32.dp, end = 32.dp, top = 8.dp),
+            color = LocalBrandPalette.current.secondary,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    item(key = "metadata") {
+        Spacer(Modifier.height(24.dp))
+        GroupCard {
+            DetailRow(R.string.cipherboard_contact_paired_at, contact.pairedAt)
+            RowDivider()
+            DetailRow(R.string.cipherboard_contact_last_active, contact.lastActiveAt)
+            RowDivider()
+            DetailRow(R.string.cipherboard_contact_protocol, contact.protocolVersion.toString())
         }
-        item {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                OutlinedButton(onClick = onRepair, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.cipherboard_contact_repair))
-                }
-                OutlinedButton(onClick = onDestroySession, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.cipherboard_contact_destroy_session))
-                }
-                OutlinedButton(
-                    onClick = onDelete,
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Text(stringResource(R.string.cipherboard_contact_delete))
-                }
-            }
+    }
+    item(key = "session-actions") {
+        val palette = LocalBrandPalette.current
+        Spacer(Modifier.height(16.dp))
+        GroupCard {
+            ActionRow(stringResource(R.string.cipherboard_contact_repair), enabled = !busy, onClick = actions.onRepair)
+            RowDivider()
+            ActionRow(
+                stringResource(R.string.cipherboard_contact_destroy_session),
+                enabled = !busy,
+                color = palette.danger,
+                onClick = actions.onDestroySession,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        OutlinedButton(
+            onClick = actions.onDelete,
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 52.dp),
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, if (busy) palette.danger.copy(alpha = 0.38f) else palette.danger),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.danger),
+        ) {
+            Text(stringResource(R.string.cipherboard_contact_delete))
         }
     }
 }
 
 @Composable
-private fun ContactStatusText(status: ContactDetailsStatus) {
+private fun ContactHeaderCard(contact: ContactDetailsUiModel, error: String?, busy: Boolean, onRename: () -> Unit) {
+    val palette = LocalBrandPalette.current
+    GroupCard {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            InitialAvatar(contact.localName)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    contact.localName,
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                    color = palette.ink,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(6.dp))
+                ContactStatusPill(contact.status)
+            }
+        }
+        if (contact.status == ContactDetailsStatus.KEY_CHANGED) {
+            Text(
+                stringResource(R.string.cipherboard_contact_key_changed_warning),
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+                color = palette.danger,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        error?.let {
+            Text(
+                it,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+                color = palette.danger,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        RowDivider(startInset = 0.dp)
+        ActionRow(stringResource(R.string.cipherboard_contact_rename), enabled = !busy, onClick = onRename)
+    }
+}
+
+@Composable
+private fun ContactStatusPill(status: ContactDetailsStatus) {
     val label = when (status) {
         ContactDetailsStatus.VERIFIED -> R.string.cipherboard_home_status_verified
         ContactDetailsStatus.UNVERIFIED -> R.string.cipherboard_home_status_unverified
@@ -596,26 +608,49 @@ private fun ContactStatusText(status: ContactDetailsStatus) {
         ContactDetailsStatus.PAIRING_REQUIRED -> R.string.cipherboard_home_status_pairing_required
         ContactDetailsStatus.SESSION_ERROR -> R.string.cipherboard_home_status_session_error
     }
-    Text(
-        stringResource(label),
-        color = when (status) {
-            ContactDetailsStatus.VERIFIED -> MaterialTheme.colorScheme.primary
-            ContactDetailsStatus.UNVERIFIED -> MaterialTheme.colorScheme.onSurfaceVariant
-            else -> MaterialTheme.colorScheme.error
-        },
-        style = MaterialTheme.typography.labelLarge,
-    )
+    val homeStatus = when (status) {
+        ContactDetailsStatus.VERIFIED -> ContactStatus.VERIFIED
+        ContactDetailsStatus.UNVERIFIED -> ContactStatus.UNVERIFIED
+        ContactDetailsStatus.KEY_CHANGED -> ContactStatus.KEY_CHANGED
+        ContactDetailsStatus.PAIRING_REQUIRED -> ContactStatus.PAIRING_REQUIRED
+        ContactDetailsStatus.SESSION_ERROR -> ContactStatus.SESSION_ERROR
+    }
+    StatusPill(stringResource(label), homeStatus.tone())
 }
 
+/** Label over a wrapping value, one row of a [GroupCard]. */
 @Composable
-private fun DetailSection(label: Int, value: String, monospace: Boolean = false) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-        Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
+private fun DetailRow(label: Int, value: String, monospace: Boolean = false) {
+    val palette = LocalBrandPalette.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(stringResource(label), style = MaterialTheme.typography.bodySmall, color = palette.secondary)
         Text(
             value,
             modifier = Modifier.padding(top = 4.dp),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
+            color = palette.ink,
             fontFamily = if (monospace) FontFamily.Monospace else null,
+        )
+    }
+}
+
+/** Tappable text action inside a [GroupCard]; wraps instead of truncating and keeps button semantics. */
+@Composable
+private fun ActionRow(text: String, enabled: Boolean, color: Color = Color.Unspecified, onClick: () -> Unit) {
+    val palette = LocalBrandPalette.current
+    val tint = if (color == Color.Unspecified) palette.accent else color
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            text,
+            color = if (enabled) tint else tint.copy(alpha = 0.38f),
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
         )
     }
 }

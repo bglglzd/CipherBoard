@@ -17,4 +17,10 @@
     <color name="setup_text_action">#FFFFFFFF</color>
     <color name="action_bar_color">#FF212121</color>
     <color name="navigation_bar_color">#FF303030</color>
+    <!-- CipherBoard brand ground, cards and text (see latin/utils/BrandColors.kt) -->
+    <color name="brand_ground">#061024</color>
+    <color name="brand_card">#0F1D3A</color>
+    <color name="brand_ink">#EAF0FF</color>
+    <color name="brand_secondary">#8FA0C4</color>
+    <color name="brand_accent">#4D9BFF</color>
 </resources>

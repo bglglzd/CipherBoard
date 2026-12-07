@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!--
+  README screenshot strip: app home (light, dark) and keyboard (light, dark).
+  App shots come from HomeScreenScreenshotTest (invented data); keyboard shots are
+  emulator captures in keyboard/. Rendered by render.sh at 1600x880.
+-->
+<html><head><meta charset="utf-8"><title>CipherBoard screenshots</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:880px;overflow:hidden;background:transparent}
+.ground{position:absolute;inset:0;border-radius:32px;
+  background:radial-gradient(120% 140% at 85% 20%,#1E4FA8 0%,#0A1B44 55%,#050C22 100%);
+  display:flex;justify-content:center;align-items:center;gap:44px}
+.ph{width:330px;height:716px;border-radius:50px;padding:10px;background:#0B0F1A;
+  box-shadow:0 40px 80px -36px rgba(0,0,0,.75)}
+.ph div{width:100%;height:100%;border-radius:41px;overflow:hidden;background:#000}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+</style></head>
+<body>
+<div class="ground">
+  <div class="ph"><div><img src="../../app/src/test/screenshots/ready_light_en.png" alt=""></div></div>
+  <div class="ph"><div><img src="../../app/src/test/screenshots/ready_dark_en.png" alt=""></div></div>
+  <div class="ph"><div><img src="keyboard/kbd_light_en.png" alt=""></div></div>
+  <div class="ph"><div><img src="keyboard/kbd_dark_en.png" alt=""></div></div>
+</div>
+</body></html>

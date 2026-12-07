@@ -18,6 +18,11 @@ Pre-1.0 releases may contain compatibility changes that require re-pairing.
   microphone closes after six seconds.
 - Add "Soft light" and "Soft dark" color themes with distinct letter and
   function keys, listed first in the color picker.
+- New visual identity: a "cursor under lock" launcher icon with a themed-icon
+  layer, fixed light and dark brand colours with grouped cards on CipherBoard's
+  own screens, and a new README banner, screenshots and store listing.
+  New installs start with the Soft themes and rounded keys; upgrades from
+  0.5.2 and older keep their current keyboard look.
 - Make clipboard instrumentation establish its owned foreground task and sample
   focus on the UI thread, with bounded diagnostics and three required fresh
   launch cycles. Restore captured test clipboard state during cleanup.

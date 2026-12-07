@@ -73,4 +73,10 @@
 
     <!-- Scrollbar color -->
     <color name="toolbar_scrollbar">#66808080</color>
+    <!-- CipherBoard brand ground, cards and text (see latin/utils/BrandColors.kt) -->
+    <color name="brand_ground">#F1F3F9</color>
+    <color name="brand_card">#FFFFFF</color>
+    <color name="brand_ink">#0A1430</color>
+    <color name="brand_secondary">#5F6A85</color>
+    <color name="brand_accent">#1F63F0</color>
 </resources>

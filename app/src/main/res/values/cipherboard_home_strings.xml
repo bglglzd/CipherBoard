@@ -47,6 +47,7 @@
     <string name="cipherboard_home_security">Security</string>
     <string name="cipherboard_home_licenses">Licenses and source</string>
     <string name="cipherboard_home_updates">Updates</string>
+    <string name="cipherboard_home_settings">Settings</string>
     <string name="cipherboard_home_lock_vault">Lock Vault</string>
     <string name="cipherboard_home_status_verified">Verified</string>
     <string name="cipherboard_home_status_unverified">Unverified</string>

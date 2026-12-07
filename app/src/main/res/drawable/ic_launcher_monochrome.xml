@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Source: art/launcher_icon/cursor_lock_*.svg -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#000000"
-        android:pathData="M54,22L78,30V49C78,66.3 68.7,78.4 54,86C39.3,78.4 30,66.3 30,49V30L54,22ZM39,38C36.8,38 35,39.8 35,42V63C35,65.2 36.8,67 39,67H69C71.2,67 73,65.2 73,63V42C73,39.8 71.2,38 69,38H39Z"
-        android:fillType="evenOdd" />
-    <path
-        android:fillColor="#000000"
-        android:pathData="M40,43H46V49H40ZM49,43H55V49H49ZM58,43H64V49H58ZM67,43H70V49H67ZM40,52H46V58H40ZM49,52H55V58H49ZM58,52H64V58H58ZM67,52H70V58H67ZM43,61H65V64H43Z" />
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group android:scaleX="0.806" android:scaleY="0.806" android:translateX="99.33" android:translateY="104.97">
+        <path android:strokeColor="#000000" android:strokeWidth="72" android:strokeLineCap="round" android:pathData="M362,470V372A150,150 0 0 1 662,372V470" />
+        <path android:fillColor="#000000" android:fillType="evenOdd" android:pathData="M364,438H660A112,112 0 0 1 772,550V712A112,112 0 0 1 660,824H364A112,112 0 0 1 252,712V550A112,112 0 0 1 364,438ZM324,631A26,26 0 1 0 376,631A26,26 0 1 0 324,631ZM394,631A26,26 0 1 0 446,631A26,26 0 1 0 394,631ZM464,631A26,26 0 1 0 516,631A26,26 0 1 0 464,631ZM570,536A22,22 0 0 1 592,558V704A22,22 0 0 1 570,726A22,22 0 0 1 548,704V558A22,22 0 0 1 570,536Z" />
+    </group>
 </vector>

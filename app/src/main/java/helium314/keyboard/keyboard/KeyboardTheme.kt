@@ -331,7 +331,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 THEME_SOFT_LIGHT -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    Color.rgb(0, 122, 255),
+                    Color.rgb(31, 99, 240), // brand accent #1F63F0
                     Color.rgb(209, 212, 218),
                     Color.WHITE,
                     Color.rgb(171, 177, 186),
@@ -343,7 +343,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 THEME_SOFT_DARK -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    Color.rgb(10, 132, 255),
+                    Color.rgb(77, 155, 255), // brand accent #4D9BFF
                     Color.rgb(43, 43, 45),
                     Color.rgb(95, 95, 98),
                     Color.rgb(64, 64, 67),
