@@ -698,9 +698,9 @@ private object AppUpgrade {
         }
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
-        if (oldVersion <= 50300) {
-            // CipherBoard 0.5.4 made the soft themes the defaults for new installs. Existing users keep the
-            // keyboard look they had, even if they never changed it (absent keys meant the old defaults).
+        if (oldVersion < 50300) {
+            // CipherBoard 0.5.3 made the soft themes the defaults for new installs. Users of 0.5.2 and older keep
+            // the keyboard look they had, even if they never changed it (absent keys meant the old defaults).
             prefs.edit {
                 if (!prefs.contains(Settings.PREF_THEME_COLORS)) putString(Settings.PREF_THEME_COLORS, KeyboardTheme.THEME_LIGHT)
                 if (!prefs.contains(Settings.PREF_THEME_COLORS_NIGHT)) putString(Settings.PREF_THEME_COLORS_NIGHT, KeyboardTheme.THEME_DARK)
