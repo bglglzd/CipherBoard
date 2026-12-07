@@ -4,16 +4,12 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "04:17"
       timezone: Etc/UTC
     open-pull-requests-limit: 3
     cooldown:
       default-days: 7
-      semver-major-days: 30
-      semver-minor-days: 14
-      semver-patch-days: 7
     commit-message:
       prefix: deps(actions)
     labels:
@@ -27,8 +23,7 @@ updates:
   - package-ecosystem: gradle
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "04:37"
       timezone: Etc/UTC
     open-pull-requests-limit: 3
@@ -49,6 +44,11 @@ updates:
         update-types:
           - minor
           - patch
+      gradle-major:
+        patterns:
+          - "*"
+        update-types:
+          - major
 
   - package-ecosystem: cargo
     directories:
@@ -56,8 +56,7 @@ updates:
       - /crypto-core/native/fuzz
       - /crypto-core/jni
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "04:57"
       timezone: Etc/UTC
     open-pull-requests-limit: 3
@@ -78,3 +77,8 @@ updates:
         update-types:
           - minor
           - patch
+      rust-major:
+        patterns:
+          - "*"
+        update-types:
+          - major
