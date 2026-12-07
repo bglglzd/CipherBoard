@@ -11,38 +11,61 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.VisibleForTesting
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import helium314.keyboard.latin.utils.LocalBrandPalette
+import helium314.keyboard.secure.home.ui.GlyphTile
+import helium314.keyboard.secure.home.ui.GroupCard
+import helium314.keyboard.secure.home.ui.InitialAvatar
+import helium314.keyboard.secure.home.ui.LargeTitleScaffold
+import helium314.keyboard.secure.home.ui.ListRow
+import helium314.keyboard.secure.home.ui.PillTone
+import helium314.keyboard.secure.home.ui.PrimaryActionButton
+import helium314.keyboard.secure.home.ui.RowDivider
+import helium314.keyboard.secure.home.ui.SectionHeader
+import helium314.keyboard.secure.home.ui.StatusPill
+import helium314.keyboard.secure.home.ui.TitleAction
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +74,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -405,7 +427,8 @@ class CipherBoardHomeActivity : FragmentActivity() {
     }
 }
 
-private sealed interface HomeScreenState {
+@VisibleForTesting
+internal sealed interface HomeScreenState {
     data object Loading : HomeScreenState
     data class Locked(
         val message: String? = null,
@@ -420,17 +443,37 @@ private sealed interface HomeScreenState {
     ) : HomeScreenState
 }
 
-private data class OwnerUiModel(val name: String, val fingerprint: String)
-private data class ContactUiModel(
+@VisibleForTesting
+internal data class OwnerUiModel(val name: String, val fingerprint: String)
+
+@VisibleForTesting
+internal data class ContactUiModel(
     val navigationToken: String,
     val name: String,
     val status: ContactStatus,
 )
-private enum class ContactStatus { VERIFIED, UNVERIFIED, KEY_CHANGED, PAIRING_REQUIRED, SESSION_ERROR }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@VisibleForTesting
+internal enum class ContactStatus { VERIFIED, UNVERIFIED, KEY_CHANGED, PAIRING_REQUIRED, SESSION_ERROR }
+
+internal fun ContactStatus.tone(): PillTone = when (this) {
+    ContactStatus.VERIFIED -> PillTone.SUCCESS
+    ContactStatus.UNVERIFIED -> PillTone.WARNING
+    ContactStatus.PAIRING_REQUIRED -> PillTone.NEUTRAL
+    ContactStatus.KEY_CHANGED, ContactStatus.SESSION_ERROR -> PillTone.DANGER
+}
+
+private fun ContactStatus.label(): Int = when (this) {
+    ContactStatus.VERIFIED -> R.string.cipherboard_home_status_verified
+    ContactStatus.UNVERIFIED -> R.string.cipherboard_home_status_unverified
+    ContactStatus.KEY_CHANGED -> R.string.cipherboard_home_status_key_changed
+    ContactStatus.PAIRING_REQUIRED -> R.string.cipherboard_home_status_pairing_required
+    ContactStatus.SESSION_ERROR -> R.string.cipherboard_home_status_session_error
+}
+
+@VisibleForTesting
 @Composable
-private fun HomeScreen(
+internal fun HomeScreen(
     state: HomeScreenState,
     onUnlock: () -> Unit,
     onCreateIdentity: (String) -> Unit,
@@ -448,24 +491,27 @@ private fun HomeScreen(
     onDismissInvalidatedReset: () -> Unit,
     onConfirmInvalidatedReset: () -> Unit,
 ) {
-    Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.cipherboard_home_title)) },
-            )
-        },
-    ) { padding ->
-        when (state) {
-            HomeScreenState.Loading -> Box(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
+    val showLockAction = state is HomeScreenState.Ready || state is HomeScreenState.IdentityRequired
+    LargeTitleScaffold(
+        title = stringResource(R.string.cipherboard_home_title),
+        actions = {
+            if (showLockAction) {
+                TitleAction(
+                    ImageVector.vectorResource(R.drawable.cb_ic_lock),
+                    stringResource(R.string.cipherboard_home_lock_vault),
+                    onLockVault,
+                )
             }
-            is HomeScreenState.Locked -> LockedContent(
+        },
+    ) {
+        when (state) {
+            HomeScreenState.Loading -> item(key = "loading") {
+                Box(Modifier.fillMaxWidth().padding(top = 96.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = LocalBrandPalette.current.accent)
+                }
+            }
+            is HomeScreenState.Locked -> lockedContent(
                 state,
-                padding,
                 onUnlock,
                 onMessageFormatSettings,
                 onSecurity,
@@ -473,24 +519,16 @@ private fun HomeScreen(
                 onUpdates,
                 onRequestInvalidatedReset,
             )
-            is HomeScreenState.IdentityRequired -> IdentityContent(
+            is HomeScreenState.IdentityRequired -> item(key = "identity") {
+                IdentityContent(state, onCreateIdentity, onMessageFormatSettings, onLicenses, onUpdates)
+            }
+            is HomeScreenState.Ready -> readyContent(
                 state,
-                padding,
-                onCreateIdentity,
-                onLockVault,
-                onMessageFormatSettings,
-                onLicenses,
-                onUpdates,
-            )
-            is HomeScreenState.Ready -> ReadyContent(
-                state,
-                padding,
                 onAddContact,
                 onOpenContact,
                 onKeyboardSettings,
                 onMessageFormatSettings,
                 onVaultSettings,
-                onLockVault,
                 onSecurity,
                 onLicenses,
                 onUpdates,
@@ -505,7 +543,10 @@ private fun HomeScreen(
             confirmButton = {
                 Button(
                     onClick = onConfirmInvalidatedReset,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
                 ) {
                     Text(stringResource(R.string.cipherboard_home_reset_confirm))
                 }
@@ -519,10 +560,26 @@ private fun HomeScreen(
     }
 }
 
-@Composable
-private fun LockedContent(
+private class SettingsEntry(val label: Int, val icon: Int, val onClick: () -> Unit)
+
+private fun LazyListScope.settingsSection(entries: List<SettingsEntry>) {
+    item(key = "settings") {
+        SectionHeader(stringResource(R.string.cipherboard_home_settings))
+        GroupCard {
+            entries.forEachIndexed { index, entry ->
+                if (index > 0) RowDivider(startInset = 60.dp)
+                ListRow(
+                    title = stringResource(entry.label),
+                    leading = { GlyphTile(ImageVector.vectorResource(entry.icon)) },
+                    onClick = entry.onClick,
+                )
+            }
+        }
+    }
+}
+
+private fun LazyListScope.lockedContent(
     state: HomeScreenState.Locked,
-    padding: PaddingValues,
     onUnlock: () -> Unit,
     onMessageFormatSettings: () -> Unit,
     onSecurity: () -> Unit,
@@ -530,274 +587,280 @@ private fun LockedContent(
     onUpdates: () -> Unit,
     onResetInvalidatedVault: () -> Unit,
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(padding),
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        item {
-            Text(
-                stringResource(R.string.cipherboard_home_vault_locked),
-                style = MaterialTheme.typography.headlineSmall,
-            )
-        }
-        item { Spacer(Modifier.height(8.dp)) }
-        item {
-            Text(
-                stringResource(R.string.cipherboard_home_vault_locked_description),
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        state.message?.let {
-            item { Spacer(Modifier.height(16.dp)) }
-            item {
-                Text(
-                    it,
-                    modifier = Modifier.fillMaxWidth(),
-                    color = if (state.isCritical) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                )
-            }
-        }
-        item { Spacer(Modifier.height(24.dp)) }
-        item {
-            Button(onClick = onUnlock, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.secure_unlock_vault))
-            }
-        }
-        if (state.canResetInvalidatedVault) {
-            item {
-                OutlinedButton(
-                    onClick = onResetInvalidatedVault,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+    item(key = "locked") {
+        val palette = LocalBrandPalette.current
+        GroupCard {
+            Column(Modifier.fillMaxWidth().padding(20.dp)) {
+                Box(
+                    Modifier.size(48.dp).background(palette.accentChip, CircleShape),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(R.string.cipherboard_home_reset_action))
+                    Icon(
+                        ImageVector.vectorResource(R.drawable.cb_ic_lock),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        tint = palette.accent,
+                    )
+                }
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    stringResource(R.string.cipherboard_home_vault_locked),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = palette.ink,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.cipherboard_home_vault_locked_description),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = palette.secondary,
+                )
+                state.message?.let {
+                    Spacer(Modifier.height(12.dp))
+                    Text(it, color = if (state.isCritical) palette.danger else palette.ink)
                 }
             }
         }
-        item {
-            TextButton(onClick = onMessageFormatSettings, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.cipherboard_message_format_title))
-            }
-        }
-        item {
-            TextButton(onClick = onSecurity, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.cipherboard_home_security))
-            }
-        }
-        item {
-            TextButton(onClick = onLicenses, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.cipherboard_home_licenses))
-            }
-        }
-        item {
-            TextButton(onClick = onUpdates, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.cipherboard_home_updates))
+        Spacer(Modifier.height(16.dp))
+        PrimaryActionButton(
+            stringResource(R.string.secure_unlock_vault),
+            onUnlock,
+            icon = ImageVector.vectorResource(R.drawable.cb_ic_lock),
+        )
+        if (state.canResetInvalidatedVault) {
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(
+                onClick = onResetInvalidatedVault,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 52.dp),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, palette.danger),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.danger),
+            ) {
+                Text(stringResource(R.string.cipherboard_home_reset_action))
             }
         }
     }
+    settingsSection(
+        listOf(
+            SettingsEntry(R.string.cipherboard_home_security, R.drawable.cb_ic_shield, onSecurity),
+            SettingsEntry(R.string.cipherboard_message_format_title, R.drawable.cb_ic_format, onMessageFormatSettings),
+            SettingsEntry(R.string.cipherboard_home_updates, R.drawable.cb_ic_update, onUpdates),
+            SettingsEntry(R.string.cipherboard_home_licenses, R.drawable.cb_ic_license, onLicenses),
+        ),
+    )
 }
 
 @Composable
 private fun IdentityContent(
     state: HomeScreenState.IdentityRequired,
-    padding: PaddingValues,
     onCreateIdentity: (String) -> Unit,
-    onLockVault: () -> Unit,
     onMessageFormatSettings: () -> Unit,
     onLicenses: () -> Unit,
     onUpdates: () -> Unit,
 ) {
+    val palette = LocalBrandPalette.current
     var name by remember { mutableStateOf("") }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(padding),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item {
-            Text(stringResource(R.string.cipherboard_home_create_identity), style = MaterialTheme.typography.headlineSmall)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                stringResource(R.string.cipherboard_home_create_identity_description),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    Column {
+        GroupCard {
+            Column(Modifier.fillMaxWidth().padding(20.dp)) {
+                Text(
+                    stringResource(R.string.cipherboard_home_create_identity),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = palette.ink,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.cipherboard_home_create_identity_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.secondary,
+                )
+                Spacer(Modifier.height(16.dp))
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.cipherboard_home_local_name)) },
+                    supportingText = {
+                        Text(state.error ?: stringResource(R.string.cipherboard_home_local_name_private))
+                    },
+                    isError = state.error != null,
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        autoCorrectEnabled = false,
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done,
+                    ),
+                )
+            }
         }
-        item {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.cipherboard_home_local_name)) },
-                supportingText = {
-                    Text(state.error ?: stringResource(R.string.cipherboard_home_local_name_private))
-                },
-                isError = state.error != null,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Words,
-                    autoCorrectEnabled = false,
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done,
-                ),
+        Spacer(Modifier.height(16.dp))
+        PrimaryActionButton(
+            stringResource(R.string.cipherboard_home_create),
+            { onCreateIdentity(name) },
+            enabled = name.isNotBlank(),
+        )
+        SectionHeader(stringResource(R.string.cipherboard_home_settings))
+        GroupCard {
+            val entries = listOf(
+                SettingsEntry(R.string.cipherboard_message_format_title, R.drawable.cb_ic_format, onMessageFormatSettings),
+                SettingsEntry(R.string.cipherboard_home_updates, R.drawable.cb_ic_update, onUpdates),
+                SettingsEntry(R.string.cipherboard_home_licenses, R.drawable.cb_ic_license, onLicenses),
             )
-        }
-        item {
-            Button(
-                onClick = { onCreateIdentity(name) },
-                enabled = name.isNotBlank(),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.cipherboard_home_create))
-            }
-            TextButton(onClick = onLockVault, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.cipherboard_home_lock_vault))
-            }
-            TextButton(onClick = onMessageFormatSettings, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.cipherboard_message_format_title))
-            }
-            TextButton(onClick = onLicenses, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.cipherboard_home_licenses))
-            }
-            TextButton(onClick = onUpdates, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.cipherboard_home_updates))
+            entries.forEachIndexed { index, entry ->
+                if (index > 0) RowDivider(startInset = 60.dp)
+                ListRow(
+                    title = stringResource(entry.label),
+                    leading = { GlyphTile(ImageVector.vectorResource(entry.icon)) },
+                    onClick = entry.onClick,
+                )
             }
         }
     }
 }
 
-@Composable
-private fun ReadyContent(
+private fun LazyListScope.readyContent(
     state: HomeScreenState.Ready,
-    padding: PaddingValues,
     onAddContact: () -> Unit,
     onOpenContact: (ContactUiModel) -> Unit,
     onKeyboardSettings: () -> Unit,
     onMessageFormatSettings: () -> Unit,
     onVaultSettings: () -> Unit,
-    onLockVault: () -> Unit,
     onSecurity: () -> Unit,
     onLicenses: () -> Unit,
     onUpdates: () -> Unit,
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(padding),
-        contentPadding = PaddingValues(bottom = 24.dp),
-    ) {
-        item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Text(state.owner.name, style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    stringResource(R.string.cipherboard_home_identity_local),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(14.dp))
-                Text(stringResource(R.string.cipherboard_home_fingerprint), style = MaterialTheme.typography.labelLarge)
-                Text(
-                    state.owner.fingerprint,
-                    modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontFamily = FontFamily.Monospace,
-                )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    state.securityLevel?.let {
-                        stringResource(R.string.cipherboard_home_vault_unlocked_level, it)
-                    } ?: stringResource(R.string.cipherboard_home_vault_unlocked),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-            HorizontalDivider()
-        }
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(R.string.cipherboard_home_contacts),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                TextButton(onClick = onAddContact) {
-                    Text(stringResource(R.string.cipherboard_home_add_contact))
-                }
-            }
-        }
-        if (state.contacts.isEmpty()) {
-            item {
+    item(key = "identity-card") {
+        IdentityCard(state)
+        SectionHeader(stringResource(R.string.cipherboard_home_contacts))
+    }
+    if (state.contacts.isEmpty()) {
+        item(key = "no-contacts") {
+            GroupCard {
                 Text(
                     stringResource(R.string.cipherboard_home_no_contacts),
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(16.dp),
+                    color = LocalBrandPalette.current.secondary,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
-        } else {
-            items(state.contacts, key = { it.navigationToken }) { contact ->
-                ContactRow(contact) { onOpenContact(contact) }
-                HorizontalDivider(modifier = Modifier.padding(start = 20.dp))
+        }
+    } else {
+        itemsIndexed(state.contacts, key = { _, contact -> contact.navigationToken }) { index, contact ->
+            ContactRowInCard(
+                contact,
+                isFirst = index == 0,
+                isLast = index == state.contacts.lastIndex,
+            ) { onOpenContact(contact) }
+        }
+    }
+    item(key = "add-contact") {
+        Spacer(Modifier.height(16.dp))
+        PrimaryActionButton(
+            stringResource(R.string.cipherboard_home_add_contact),
+            onAddContact,
+            icon = ImageVector.vectorResource(R.drawable.cb_ic_plus),
+        )
+    }
+    settingsSection(
+        listOf(
+            SettingsEntry(R.string.cipherboard_home_security, R.drawable.cb_ic_shield, onSecurity),
+            SettingsEntry(R.string.cipherboard_home_keyboard_settings, R.drawable.cb_ic_keyboard, onKeyboardSettings),
+            SettingsEntry(R.string.cipherboard_message_format_title, R.drawable.cb_ic_format, onMessageFormatSettings),
+            SettingsEntry(R.string.cipherboard_vault_settings_title, R.drawable.cb_ic_vault, onVaultSettings),
+            SettingsEntry(R.string.cipherboard_home_updates, R.drawable.cb_ic_update, onUpdates),
+            SettingsEntry(R.string.cipherboard_home_licenses, R.drawable.cb_ic_license, onLicenses),
+        ),
+    )
+}
+
+@Composable
+private fun IdentityCard(state: HomeScreenState.Ready) {
+    val palette = LocalBrandPalette.current
+    GroupCard {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF1C428A), Color(0xFF071432)))),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painterResource(R.drawable.ic_launcher_foreground),
+                    contentDescription = null,
+                    modifier = Modifier.requiredSize(64.dp),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    state.owner.name,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = palette.ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    stringResource(R.string.cipherboard_home_identity_local),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.secondary,
+                )
+            }
+            state.securityLevel?.let {
+                Spacer(Modifier.width(8.dp))
+                StatusPill(it, PillTone.ACCENT)
             }
         }
-        item {
-            Spacer(Modifier.height(18.dp))
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                OutlinedButton(onClick = onKeyboardSettings, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.cipherboard_home_keyboard_settings))
-                }
-                OutlinedButton(onClick = onMessageFormatSettings, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.cipherboard_message_format_title))
-                }
-                OutlinedButton(onClick = onVaultSettings, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.cipherboard_vault_settings_title))
-                }
-                OutlinedButton(onClick = onSecurity, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.cipherboard_home_security))
-                }
-                OutlinedButton(onClick = onLicenses, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.cipherboard_home_licenses))
-                }
-                OutlinedButton(onClick = onUpdates, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.cipherboard_home_updates))
-                }
-                OutlinedButton(
-                    onClick = onLockVault,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Text(stringResource(R.string.cipherboard_home_lock_vault))
-                }
-            }
+        RowDivider(startInset = 0.dp)
+        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp)) {
+            Text(
+                stringResource(R.string.cipherboard_home_fingerprint),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.secondary,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                state.owner.fingerprint,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 1.2.sp,
+                    fontFeatureSettings = "tnum",
+                ),
+                color = palette.ink,
+            )
         }
     }
 }
 
+/** One contact row; the rows of the list together look like a single [GroupCard]. */
 @Composable
-private fun ContactRow(contact: ContactUiModel, onClick: () -> Unit) {
-    val (label, color) = when (contact.status) {
-        ContactStatus.VERIFIED -> R.string.cipherboard_home_status_verified to MaterialTheme.colorScheme.primary
-        ContactStatus.UNVERIFIED -> R.string.cipherboard_home_status_unverified to MaterialTheme.colorScheme.onSurfaceVariant
-        ContactStatus.KEY_CHANGED -> R.string.cipherboard_home_status_key_changed to MaterialTheme.colorScheme.error
-        ContactStatus.PAIRING_REQUIRED -> R.string.cipherboard_home_status_pairing_required to MaterialTheme.colorScheme.error
-        ContactStatus.SESSION_ERROR -> R.string.cipherboard_home_status_session_error to MaterialTheme.colorScheme.error
-    }
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+private fun ContactRowInCard(contact: ContactUiModel, isFirst: Boolean, isLast: Boolean, onClick: () -> Unit) {
+    val palette = LocalBrandPalette.current
+    val radius = 20.dp
+    val shape = RoundedCornerShape(
+        topStart = if (isFirst) radius else 0.dp,
+        topEnd = if (isFirst) radius else 0.dp,
+        bottomStart = if (isLast) radius else 0.dp,
+        bottomEnd = if (isLast) radius else 0.dp,
+    )
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        shape = shape,
+        color = palette.card,
+        contentColor = palette.ink,
     ) {
-        Text(contact.name, style = MaterialTheme.typography.bodyLarge)
-        Text(stringResource(label), color = color, style = MaterialTheme.typography.bodySmall)
+        Column {
+            if (!isFirst) RowDivider(startInset = 68.dp)
+            ListRow(
+                title = contact.name,
+                leading = { InitialAvatar(contact.name) },
+                supporting = { StatusPill(stringResource(contact.status.label()), contact.status.tone()) },
+                onClick = onClick,
+            )
+        }
     }
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CipherBoard UI glyph, 24dp, 2dp round stroke -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FF000000" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M7.5,11V8.5a4.5,4.5 0 0 1 9,0V11" />
+    <path android:strokeColor="#FF000000" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M7,11H17A2,2 0 0 1 19,13V19A2,2 0 0 1 17,21H7A2,2 0 0 1 5,19V13A2,2 0 0 1 7,11Z" />
+</vector>

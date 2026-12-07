@@ -47,6 +47,7 @@
     <string name="cipherboard_home_security">Безопасность</string>
     <string name="cipherboard_home_licenses">Лицензии и исходный код</string>
     <string name="cipherboard_home_updates">Обновления</string>
+    <string name="cipherboard_home_settings">Настройки</string>
     <string name="cipherboard_home_lock_vault">Заблокировать хранилище</string>
     <string name="cipherboard_home_status_verified">Проверен</string>
     <string name="cipherboard_home_status_unverified">Не проверен</string>
