@@ -158,7 +158,7 @@ These are not intended to be packaged in the release APK:
 | JUnit 4 | 4.13.2 | EPL-1.0 |
 | Mockito | 5.24.0 | MIT |
 | Robolectric | 4.17 | MIT |
-| Guava (unit-test constraint) | 33.7.2-jre | Apache-2.0 |
+| Guava (unit-test constraint) | 33.8.0-jre | Apache-2.0 |
 | Bouncy Castle (Robolectric transitive) | 1.85 | MIT |
 | AndroidX Test runner/core/ext | 1.7.0 / 1.7.0 / 1.3.0 | Apache-2.0 |
 
