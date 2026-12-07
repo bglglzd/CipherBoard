@@ -809,10 +809,11 @@ private fun IdentityCard(state: HomeScreenState.Ready) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.secondary,
                 )
-            }
-            state.securityLevel?.let {
-                Spacer(Modifier.width(8.dp))
-                StatusPill(it, PillTone.ACCENT)
+                // Under the text, not trailing: a trailing pill breaks words at large font scales.
+                state.securityLevel?.let {
+                    Spacer(Modifier.height(6.dp))
+                    StatusPill(it, PillTone.ACCENT)
+                }
             }
         }
         RowDivider(startInset = 0.dp)

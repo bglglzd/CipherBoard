@@ -303,6 +303,9 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            // Screenshot tests only write PNGs when asked: ./gradlew :app:testDebugUnitTest -Proborazzi.record=true
+            val recordScreenshots = providers.gradleProperty("roborazzi.record").getOrElse("false")
+            all { it.systemProperty("roborazzi.test.record", recordScreenshots) }
         }
     }
 
@@ -419,6 +422,7 @@ dependencies {
     }
     testImplementation("androidx.test:runner:1.7.0")
     testImplementation("androidx.test:core:1.7.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.81.0") // screenshot tests, test-only
 
     androidTestImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:core:1.7.0")
