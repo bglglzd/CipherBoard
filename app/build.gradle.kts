@@ -178,7 +178,7 @@ plugins {
     id("com.android.application")
     kotlin("android")
     kotlin("plugin.serialization") version "2.3.21"
-    kotlin("plugin.compose") version "2.3.21"
+    kotlin("plugin.compose") version "2.5.0"
 }
 
 android {
