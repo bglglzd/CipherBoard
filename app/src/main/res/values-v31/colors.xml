@@ -16,7 +16,7 @@
     <color name="keyboard_background_dark">@android:color/system_neutral1_800</color>
 
     <!-- Color resources for setup wizard, tutorial and settings -->
-    <color name="accent">@android:color/system_accent1_600</color>
+    <color name="accent">#1F63F0</color>
     <color name="setup_background">@android:color/system_neutral1_10</color>
     <color name="setup_step_background">@android:color/system_accent1_50</color>
     <color name="setup_text_title">@android:color/system_accent1_700</color>
