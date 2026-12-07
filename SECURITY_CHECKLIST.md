@@ -76,7 +76,7 @@ still unverified.
 | NET-06 | App works on GrapheneOS without Sandboxed Google Play | 20, 31 | Pending | Physical-device acceptance evidence |
 | NET-07 | GrapheneOS Network denial is documented as defense in depth | 20 | Implemented | `RELEASE.md`, `THREAT_MODEL.md`; installation walkthrough review pending |
 | NET-08 | Update checks/install are external; CipherBoard has no in-app updater, `INTERNET`, or `REQUEST_INSTALL_PACKAGES` | 2, 20, 28 | Implemented | README/release notes document Obtainium as a separate trust boundary; final manifest and update-over-existing-install test pending |
-| NET-09 | Voice typing is fully local, uses only packaged Russian/English models, persists no audio, and remains unavailable for passwords, email, and every CipherBoard editor | 11, 19, 28 | Implemented | Embedded Vosk controller, just-in-time `RECORD_AUDIO`, 60-second bound, no-backup model extraction, fixed-message/no-audio-log paths, unit gates, and x86_64 emulator permission/model/microphone start-stop tests pass; physical Russian/English dictation accuracy remains pending |
+| NET-09 | Voice typing is fully local, uses only packaged Russian/English models, persists no audio, and remains unavailable for passwords, email, and every CipherBoard editor | 11, 19, 28 | Implemented | Embedded Vosk controller, just-in-time `RECORD_AUDIO`, six-second silence auto-finish and five-minute hard bound, no-backup model extraction, fixed-message/no-audio-log paths, unit gates, and x86_64 emulator permission/model/microphone start-stop tests pass; physical Russian/English dictation accuracy remains pending |
 
 ## 3. Cryptographic Library and FFI
 

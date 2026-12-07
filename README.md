@@ -162,11 +162,11 @@ keyboard layout selects the matching model.
 Android asks for `RECORD_AUDIO` the first time the button is used. CipherBoard
 captures 16 kHz microphone samples only during that explicit session, keeps
 recognition in memory, does not create an audio recording, and releases the
-recognizer automatically when Vosk detects the end of an utterance, after a
-short continuation window. A keyboard-height panel shows a large pulsing
-microphone, live partial text, and preparation/listening/processing states;
-tapping the microphone still finishes manually. The 60-second limit remains a
-hard fallback. The first
+recognizer automatically after six seconds of silence (before the first or
+after the last recognized phrase), so ordinary pauses while thinking do not end dictation. A
+keyboard-height panel shows a large pulsing microphone, live partial text, and
+preparation/listening/processing states; tapping the microphone finishes
+immediately. The five-minute limit remains a hard fallback. The first
 use of each language can take a few seconds while its packaged model is copied
 to app-private, no-backup storage. Voice input is hidden and blocked in
 passwords, email fields, and CipherBoard's Private editor.

@@ -65,7 +65,11 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val THEME_PINK = "pink"
         const val THEME_SAND = "sand"
         const val THEME_VIOLETTE = "violette"
+        // CipherBoard: calm high-contrast palettes with distinct letter and function keys
+        const val THEME_SOFT_LIGHT = "soft_light"
+        const val THEME_SOFT_DARK = "soft_dark"
         fun getAvailableDefaultColors(prefs: SharedPreferences, isNight: Boolean) = listOfNotNull(
+            if (!isNight) THEME_SOFT_LIGHT else null, THEME_SOFT_DARK,
             if (!isNight) THEME_LIGHT else null, THEME_DARK,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_DYNAMIC else null,
             if (prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == STYLE_HOLO) THEME_HOLO_WHITE else null,
@@ -322,6 +326,30 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     Color.WHITE,
                     Color.BLACK,
                     Color.BLACK,
+                    keyboardBackground = backgroundImage
+                )
+                THEME_SOFT_LIGHT -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    Color.rgb(0, 122, 255),
+                    Color.rgb(209, 212, 218),
+                    Color.WHITE,
+                    Color.rgb(171, 177, 186),
+                    Color.WHITE,
+                    Color.BLACK,
+                    Color.rgb(138, 138, 142),
+                    keyboardBackground = backgroundImage
+                )
+                THEME_SOFT_DARK -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    Color.rgb(10, 132, 255),
+                    Color.rgb(43, 43, 45),
+                    Color.rgb(95, 95, 98),
+                    Color.rgb(64, 64, 67),
+                    Color.rgb(95, 95, 98),
+                    Color.WHITE,
+                    Color.rgb(199, 199, 204),
                     keyboardBackground = backgroundImage
                 )
                 THEME_VIOLETTE -> DefaultColors(

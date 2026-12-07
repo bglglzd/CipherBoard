@@ -6,6 +6,18 @@ Pre-1.0 releases may contain compatibility changes that require re-pairing.
 
 ## Unreleased
 
+- Rotate the release signing key. The previous key was lost, so 0.5.3 cannot
+  update an existing install: uninstall CipherBoard (its keys and pairs are
+  lost and must be re-paired) and install the new APK. New certificate
+  SHA-256: `7cc29b1bae984016080806bedb73699bf566f8a1772c32afad319e8c667fbe4c`.
+- Bump to 0.5.3 (version code 50300).
+- Keep offline dictation listening through natural pauses: it now finishes
+  after six seconds of silence (was 0.7 seconds after a Vosk endpoint) or on a
+  tap, with a five-minute hard limit instead of 60 seconds.
+  The silence window also runs before the first phrase, so an unused
+  microphone closes after six seconds.
+- Add "Soft light" and "Soft dark" color themes with distinct letter and
+  function keys, listed first in the color picker.
 - Make clipboard instrumentation establish its owned foreground task and sample
   focus on the UI thread, with bounded diagnostics and three required fresh
   launch cycles. Restore captured test clipboard state during cleanup.
