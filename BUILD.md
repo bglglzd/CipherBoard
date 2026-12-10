@@ -29,14 +29,14 @@ assemble APK assets.
 The Gradle product identity is centralized in `gradle.properties`:
 
 ```text
-cipherboard.applicationId=org.cipherboard.securekeyboard
-cipherboard.productName=CipherBoard
-cipherboard.versionCode=50000
-cipherboard.versionName=0.5.0
-cipherboard.artifactName=CipherBoard
+cipherboard.applicationId
+cipherboard.productName
+cipherboard.versionCode
+cipherboard.versionName
+cipherboard.artifactName
 ```
 
-Change these values intentionally and review upgrade behavior before release.
+See `gradle.properties` for the current values. Change them intentionally and review upgrade behavior before release.
 
 ## Prerequisites
 
