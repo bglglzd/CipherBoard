@@ -6,6 +6,10 @@ Pre-1.0 releases may contain compatibility changes that require re-pairing.
 
 ## Unreleased
 
+- Make clipboard instrumentation wait up to 30 seconds for window focus,
+  re-foregrounding its owned task and dismissing system dialogs while it waits,
+  and report the system's focused window on timeout. Build test APKs before the
+  CI emulator starts and settle it before tests run.
 - Rotate the release signing key. The previous key was lost, so 0.5.3 cannot
   update an existing install: uninstall CipherBoard (its keys and pairs are
   lost and must be re-paired) and install the new APK. New certificate
