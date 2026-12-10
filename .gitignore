@@ -35,3 +35,4 @@ signing.properties
 *.p12
 *.pem
 *.pfx
+.impeccable/
