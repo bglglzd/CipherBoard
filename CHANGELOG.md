@@ -9,7 +9,8 @@ Pre-1.0 releases may contain compatibility changes that require re-pairing.
 - Rotate the release signing key. The previous key was lost, so 0.5.3 cannot
   update an existing install: uninstall CipherBoard (its keys and pairs are
   lost and must be re-paired) and install the new APK. New certificate
-  SHA-256: `7cc29b1bae984016080806bedb73699bf566f8a1772c32afad319e8c667fbe4c`.
+  SHA-256: `7cc29b1bae984016080806bedb73699bf566f8a1772c32afad319e8c667fbe4c`
+  (previous: `c3b770778fb255c0ed9c025b468fe0592352fedf0e5f9e1580d4e8529e9e27b8`).
 - Bump to 0.5.3 (version code 50300).
 - Keep offline dictation listening through natural pauses: it now finishes
   after six seconds of silence (was 0.7 seconds after a Vosk endpoint) or on a
