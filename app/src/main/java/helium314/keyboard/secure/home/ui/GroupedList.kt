@@ -75,7 +75,7 @@ fun LargeTitleScaffold(
     val start = insets.calculateStartPadding(direction)
     val end = insets.calculateEndPadding(direction)
     Column(Modifier.fillMaxSize().background(palette.ground)) {
-        // The action row (back, lock, add) stays put while the large title and the content scroll under it.
+        // The action row (back, lock, add) stays put; the large title and the content scroll below it.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -239,16 +239,18 @@ fun avatarInitial(name: String): String {
     val graphemes = BreakIterator.getCharacterInstance(Locale.ROOT)
     graphemes.setText(trimmed)
     var end = graphemes.next().takeIf { it != BreakIterator.DONE } ?: trimmed.length
-    // Older Android ICU versions (API 23) split emoji that newer rules keep whole: absorb a following
-    // variation selector or skin-tone modifier, and the next character after a zero-width joiner.
+    // Older Android ICU versions (API 23-25) split emoji that newer rules keep whole: join segments across a
+    // zero-width joiner (at the end of this segment or the start of the next) and keep a skin-tone modifier
+    // with the emoji it modifies.
+    val startsWithEmoji = trimmed.codePointAt(0) >= 0x2600
     while (end < trimmed.length) {
         val next = trimmed.codePointAt(end)
         end = when {
-            next == 0xFE0F || next in 0x1F3FB..0x1F3FF -> end + Character.charCount(next)
-            next == 0x200D && end + 1 < trimmed.length -> graphemes.following(end + 1).takeIf { it != BreakIterator.DONE }
-                ?: trimmed.length
+            trimmed[end - 1] == '\u200D' -> graphemes.following(end)
+            next == 0x200D && end + 1 < trimmed.length -> graphemes.following(end + 1)
+            startsWithEmoji && next in 0x1F3FB..0x1F3FF -> end + Character.charCount(next)
             else -> break
-        }
+        }.takeIf { it != BreakIterator.DONE } ?: trimmed.length
     }
     return trimmed.substring(0, end).uppercase()
 }

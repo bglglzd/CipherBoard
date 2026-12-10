@@ -842,10 +842,7 @@ private fun IdentityCard(state: HomeScreenState.Ready) {
             Text(
                 state.owner.fingerprint,
                 // Same face as a contact's fingerprint, so the two read alike when compared in person.
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontWeight = FontWeight.Medium,
-                    fontFamily = FontFamily.Monospace,
-                ),
+                style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
                 color = palette.ink,
             )
         }
