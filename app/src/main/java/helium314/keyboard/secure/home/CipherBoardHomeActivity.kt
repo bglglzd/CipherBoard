@@ -30,9 +30,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.sp
 import helium314.keyboard.latin.utils.LocalBrandPalette
 import helium314.keyboard.secure.home.ui.GlyphTile
 import helium314.keyboard.secure.home.ui.GroupCard
@@ -450,8 +450,7 @@ internal enum class ContactStatus { VERIFIED, UNVERIFIED, KEY_CHANGED, PAIRING_R
 
 internal fun ContactStatus.tone(): PillTone = when (this) {
     ContactStatus.VERIFIED -> PillTone.SUCCESS
-    ContactStatus.UNVERIFIED -> PillTone.WARNING
-    ContactStatus.PAIRING_REQUIRED -> PillTone.NEUTRAL
+    ContactStatus.UNVERIFIED, ContactStatus.PAIRING_REQUIRED -> PillTone.WARNING
     ContactStatus.KEY_CHANGED, ContactStatus.SESSION_ERROR -> PillTone.DANGER
 }
 
@@ -500,6 +499,14 @@ internal fun HomeScreen(
     LargeTitleScaffold(
         title = stringResource(R.string.cipherboard_home_title),
         actions = {
+            if (state is HomeScreenState.Ready) {
+                TitleAction(
+                    ImageVector.vectorResource(R.drawable.cb_ic_plus),
+                    stringResource(R.string.cipherboard_home_add_contact),
+                    onAddContact,
+                )
+                Spacer(Modifier.width(8.dp))
+            }
             if (showLockAction) {
                 TitleAction(
                     ImageVector.vectorResource(R.drawable.cb_ic_lock),
@@ -834,10 +841,10 @@ private fun IdentityCard(state: HomeScreenState.Ready) {
             Spacer(Modifier.height(4.dp))
             Text(
                 state.owner.fingerprint,
+                // Same face as a contact's fingerprint, so the two read alike when compared in person.
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.2.sp,
-                    fontFeatureSettings = "tnum",
+                    fontFamily = FontFamily.Monospace,
                 ),
                 color = palette.ink,
             )

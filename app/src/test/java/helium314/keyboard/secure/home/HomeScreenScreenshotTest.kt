@@ -119,6 +119,7 @@ class HomeScreenScreenshotTest {
     }
 
     private companion object {
-        const val FINGERPRINT = "7F3A 91C2 0B5E 44D8 · A1E0 6C2B"
+        // Same shape as the app shows: 32 bytes as hex in groups of eight.
+        const val FINGERPRINT = "7F3A91C2 0B5E44D8 A1E06C2B 5D9F0E47 C3B812A6 4E7D90F1 2A6C58B3 E09D4F17"
     }
 }

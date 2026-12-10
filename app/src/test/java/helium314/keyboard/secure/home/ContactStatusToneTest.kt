@@ -16,7 +16,7 @@ class ContactStatusToneTest {
     fun statusMapsToTone() {
         assertEquals(PillTone.SUCCESS, ContactStatus.VERIFIED.tone())
         assertEquals(PillTone.WARNING, ContactStatus.UNVERIFIED.tone())
-        assertEquals(PillTone.NEUTRAL, ContactStatus.PAIRING_REQUIRED.tone())
+        assertEquals(PillTone.WARNING, ContactStatus.PAIRING_REQUIRED.tone())
         assertEquals(PillTone.DANGER, ContactStatus.KEY_CHANGED.tone())
         assertEquals(PillTone.DANGER, ContactStatus.SESSION_ERROR.tone())
     }

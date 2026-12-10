@@ -10,6 +10,7 @@
         <item name="android:colorAccent">@color/brand_accent</item>
 
         <item name="android:statusBarColor">@color/brand_ground</item>
+        <item name="android:windowLightStatusBar">@bool/brand_light_status_bar</item>
         <item name="android:navigationBarColor">@color/navigation_bar_color</item>
         <item name="android:windowBackground">@color/brand_ground</item>
         <item name="android:colorBackground">@color/brand_ground</item>

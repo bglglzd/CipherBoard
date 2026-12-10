@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.sp
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.BrandPalette
 import helium314.keyboard.latin.utils.LocalBrandPalette
+import java.text.BreakIterator
+import java.util.Locale
 
 private val CardShape = RoundedCornerShape(20.dp)
 private val CardInset = 16.dp
@@ -70,35 +72,43 @@ fun LargeTitleScaffold(
     val palette = LocalBrandPalette.current
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     val direction = LocalLayoutDirection.current
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().background(palette.ground),
-        contentPadding = PaddingValues(
-            start = insets.calculateStartPadding(direction),
-            end = insets.calculateEndPadding(direction),
-            top = insets.calculateTopPadding(),
-            bottom = insets.calculateBottomPadding() + 24.dp,
-        ),
-    ) {
-        item(key = "large-title") {
-            Row(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-                content = actions,
-            )
-            Text(
-                title,
-                modifier = Modifier
-                    .padding(start = 20.dp, end = 20.dp, bottom = 12.dp)
-                    .semantics { heading() },
-                color = palette.ink,
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.5).sp,
-                ),
-            )
+    val start = insets.calculateStartPadding(direction)
+    val end = insets.calculateEndPadding(direction)
+    Column(Modifier.fillMaxSize().background(palette.ground)) {
+        // The action row (back, lock, add) stays put while the large title and the content scroll under it.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = start, end = end, top = insets.calculateTopPadding())
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+            content = actions,
+        )
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(
+                start = start,
+                end = end,
+                bottom = insets.calculateBottomPadding() + 24.dp,
+            ),
+        ) {
+            item(key = "large-title") {
+                Text(
+                    title,
+                    modifier = Modifier
+                        .padding(start = 20.dp, end = 20.dp, bottom = 12.dp)
+                        .semantics { heading() },
+                    color = palette.ink,
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.5).sp,
+                    ),
+                )
+            }
+            content()
         }
-        content()
     }
 }
 
@@ -210,13 +220,37 @@ fun GlyphTile(icon: ImageVector) {
 @Composable
 fun InitialAvatar(name: String) {
     val palette = LocalBrandPalette.current
-    val initial = name.trim().firstOrNull()?.uppercase() ?: "?"
+    val initial = avatarInitial(name)
     Box(
         Modifier.size(40.dp).background(palette.accentChip, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(initial, color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
     }
+}
+
+/**
+ * The first user-perceived character of [name], upper-cased: a whole emoji, flag or letter with its accents,
+ * never half of a surrogate pair. "?" for a blank name.
+ */
+fun avatarInitial(name: String): String {
+    val trimmed = name.trim()
+    if (trimmed.isEmpty()) return "?"
+    val graphemes = BreakIterator.getCharacterInstance(Locale.ROOT)
+    graphemes.setText(trimmed)
+    var end = graphemes.next().takeIf { it != BreakIterator.DONE } ?: trimmed.length
+    // Older Android ICU versions (API 23) split emoji that newer rules keep whole: absorb a following
+    // variation selector or skin-tone modifier, and the next character after a zero-width joiner.
+    while (end < trimmed.length) {
+        val next = trimmed.codePointAt(end)
+        end = when {
+            next == 0xFE0F || next in 0x1F3FB..0x1F3FF -> end + Character.charCount(next)
+            next == 0x200D && end + 1 < trimmed.length -> graphemes.following(end + 1).takeIf { it != BreakIterator.DONE }
+                ?: trimmed.length
+            else -> break
+        }
+    }
+    return trimmed.substring(0, end).uppercase()
 }
 
 enum class PillTone { SUCCESS, WARNING, DANGER, NEUTRAL, ACCENT }
