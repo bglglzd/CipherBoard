@@ -25,7 +25,8 @@ Pre-1.0 releases may contain compatibility changes that require re-pairing.
   0.5.2 and older keep their current keyboard look.
 - Show the language switch key by default, on the right of the bottom row
   between the period and the action key. It still appears only when more
-  than one language is enabled, and the setting can turn it off.
+  than one language is enabled, and the setting can turn it off. Upgraders who
+  never changed the setting also see the key; an explicit off is kept.
 - Make clipboard instrumentation establish its owned foreground task and sample
   focus on the UI thread, with bounded diagnostics and three required fresh
   launch cycles. Restore captured test clipboard state during cleanup.

@@ -71,6 +71,15 @@ application ID and signing certificate match and the version code increases.
 If Android reports a signature conflict, stop and investigate. Do not uninstall
 the trusted installation to bypass the warning.
 
+One-time exception: 0.5.3 is signed with a new release key because the previous
+one was lost, so Android cannot update 0.5.2 or older in place. Moving to 0.5.3
+requires uninstalling CipherBoard, which erases the Vault (local identity and
+all pairs); re-pair every contact in person via QR afterwards. Before
+installing, compare the APK's certificate SHA-256 with the new pin in
+`SIGNING_CERTIFICATE_SHA256` (old and new fingerprints are in `CHANGELOG.md`).
+Only this announced rotation justifies an uninstall; any other signature
+mismatch is still a reason to stop.
+
 Obtainium is a separate trust boundary: it uses the network and retrieves the
 release while CipherBoard remains offline. Automatic tracking does not replace
 verification of important release notes, hashes, and signer continuity.
