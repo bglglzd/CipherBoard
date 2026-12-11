@@ -4,6 +4,11 @@ All notable CipherBoard changes are documented in this file. The project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from version 0.1.0.
 Pre-1.0 releases may contain compatibility changes that require re-pairing.
 
+## Unreleased
+
+- Resolve Robolectric's Android jars through Gradle and run Robolectric offline,
+  so unit tests no longer fail when Maven Central refuses a CI runner's download.
+
 ## [0.5.4] - 2026-12-11
 
 - Make clipboard instrumentation wait up to 30 seconds for window focus,
