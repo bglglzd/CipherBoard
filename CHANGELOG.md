@@ -6,6 +6,9 @@ Pre-1.0 releases may contain compatibility changes that require re-pairing.
 
 ## Unreleased
 
+- Build the release source archive with the same line-ending and mode
+  settings as the published-release verifier on every host, so a release
+  built on Linux matches it as a Windows-built one does.
 - Resolve Robolectric's Android jars through Gradle from Google's Maven Central
   mirror, check them against pinned SHA-256 values and run Robolectric offline,
   so unit tests no longer fail when Maven Central throttles CI runners (HTTP 429).

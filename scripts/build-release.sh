@@ -149,7 +149,9 @@ for license_file in \
     LICENSES.md; do
     cp -- "$ROOT_DIR/$license_file" "$staging_dir/$license_file"
 done
-git -C "$ROOT_DIR" archive --format=tar.gz \
+# Same checkout transform and modes as verify-published-release.yml, on any host.
+git -C "$ROOT_DIR" -c core.autocrlf=false -c core.eol=crlf -c tar.umask=0002 \
+    archive --format=tar.gz \
     --prefix="$artifact-$version-source/" \
     --output="$staging_dir/$artifact-$version-source.tar.gz" \
     "$source_commit"
