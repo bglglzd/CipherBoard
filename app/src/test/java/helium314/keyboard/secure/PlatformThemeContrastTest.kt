@@ -65,6 +65,19 @@ class PlatformThemeContrastTest {
         assertTrue(context.getDrawable(R.drawable.cb_ic_chevron)!!.isAutoMirrored, "chevron must mirror in RTL")
     }
 
+    @Test
+    fun statusBarIconsContrastWithTheBrandGround() {
+        // Light ground in day mode needs dark status bar icons, the night-blue ground light ones.
+        mapOf(Configuration.UI_MODE_NIGHT_NO to true, Configuration.UI_MODE_NIGHT_YES to false).forEach { (mode, light) ->
+            val attrs = themedContext(mode).obtainStyledAttributes(intArrayOf(android.R.attr.windowLightStatusBar))
+            try {
+                assertEquals(light, attrs.getBoolean(0, !light), "windowLightStatusBar, night mode $mode")
+            } finally {
+                attrs.recycle()
+            }
+        }
+    }
+
     private fun assertNativeControlContrast(nightMode: Int) {
         val context = themedContext(nightMode)
         val background = context.resolveColor(android.R.attr.colorBackground)

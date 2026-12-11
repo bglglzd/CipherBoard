@@ -28,6 +28,11 @@ Pre-1.0 releases may contain compatibility changes that require re-pairing.
   own screens, and a new README banner, screenshots and store listing.
   New installs start with the Soft themes and rounded keys; upgrades from
   0.5.2 and older keep their current keyboard look.
+- Polish CipherBoard's own screens: an add-contact button next to the lock in
+  the header, a header row that stays in place while the page scrolls,
+  "Pairing required" shown as a warning, the identity fingerprint in the same
+  monospace face as a contact's, whole-emoji avatar initials, and dark status
+  bar icons on the light composer and viewer screens.
 - Show the language switch key by default, on the right of the bottom row
   between the period and the action key. It still appears only when more
   than one language is enabled, and the setting can turn it off. Upgraders who
