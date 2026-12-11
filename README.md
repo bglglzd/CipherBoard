@@ -59,22 +59,17 @@ servers, phone numbers, or network requests.
 ## Download
 
 <p align="center">
-  <a href="https://github.com/bglglzd/CipherBoard/releases/latest/download/CipherBoard-0.5.2-release.apk"><img src="https://img.shields.io/badge/Download-CipherBoard_0.5.2_APK-2ea44f?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download CipherBoard 0.5.2 APK"></a>
+  <a href="https://github.com/bglglzd/CipherBoard/releases/latest/download/CipherBoard-0.5.4-release.apk"><img src="https://img.shields.io/badge/Download-CipherBoard_0.5.4_APK-2ea44f?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download CipherBoard 0.5.4 APK"></a>
 </p>
 
-The current production build is **CipherBoard 0.5.2** for `arm64-v8a` devices.
+The current production build is **CipherBoard 0.5.4** for `arm64-v8a` devices.
 Open the [latest release](https://github.com/bglglzd/CipherBoard/releases/latest)
 for release notes and verification evidence.
 
-Changes listed under [Unreleased](CHANGELOG.md#unreleased) are not included in
-that published APK: the release signing-key rotation, longer dictation pauses,
-the Soft themes, the new visual identity, the language switch key, and
-dependency updates.
-
 | Release file | Purpose |
 | --- | --- |
-| `CipherBoard-0.5.2-release.apk` | **Install this file.** It is the only application package. |
-| `CipherBoard-0.5.2-release.apk.sha256` | Optional checksum for verifying the APK download. |
+| `CipherBoard-0.5.4-release.apk` | **Install this file.** It is the only application package. |
+| `CipherBoard-0.5.4-release.apk.sha256` | Optional checksum for verifying the APK download. |
 | Other attachments | Build, source, SBOM, license, and vulnerability-scan evidence for auditors. Do not install them. |
 | GitHub's `Source code` archives | Automatic source snapshots, not Android applications. |
 
@@ -84,13 +79,14 @@ dependency updates.
 > Stop if Android reports a signing-certificate mismatch.
 
 > [!WARNING]
-> **One-time exception: the 0.5.3 signing-key rotation.** The previous release
-> key was lost, so 0.5.3 is signed with a new key and Android cannot update
-> 0.5.2 or older in place. Moving to 0.5.3 requires uninstalling CipherBoard,
+> **One-time exception: the 0.5.4 signing-key rotation.** The previous release
+> key was lost, so 0.5.4 (the first public release with the new key; 0.5.3
+> was not published) is signed with a new key and Android cannot update
+> 0.5.2 or older in place. Moving to 0.5.4 requires uninstalling CipherBoard,
 > which erases its Vault: local identity and all pairs. After installing,
 > re-pair every contact in person via QR. The pin in
 > [`SIGNING_CERTIFICATE_SHA256`](SIGNING_CERTIFICATE_SHA256) was replaced
-> (old and new fingerprints are in the [changelog](CHANGELOG.md#unreleased));
+> (old and new fingerprints are in the [changelog](CHANGELOG.md#054---2026-12-11));
 > verify the new certificate with `apksigner` as described below. Only this
 > announced rotation justifies an uninstall; any other signature mismatch is
 > still a reason to stop.
@@ -98,16 +94,16 @@ dependency updates.
 Verify the APK checksum before installation:
 
 ```sh
-sha256sum --check CipherBoard-0.5.2-release.apk.sha256
-adb install -r CipherBoard-0.5.2-release.apk
+sha256sum --check CipherBoard-0.5.4-release.apk.sha256
+adb install -r CipherBoard-0.5.4-release.apk
 ```
 
 On Windows PowerShell:
 
 ```powershell
-(Get-FileHash .\CipherBoard-0.5.2-release.apk -Algorithm SHA256).Hash.ToLowerInvariant()
-Get-Content .\CipherBoard-0.5.2-release.apk.sha256
-adb install -r .\CipherBoard-0.5.2-release.apk
+(Get-FileHash .\CipherBoard-0.5.4-release.apk -Algorithm SHA256).Hash.ToLowerInvariant()
+Get-Content .\CipherBoard-0.5.4-release.apk.sha256
+adb install -r .\CipherBoard-0.5.4-release.apk
 ```
 
 If Android Build Tools are installed, verify the signature and compare the
@@ -115,7 +111,7 @@ certificate SHA-256 with [`SIGNING_CERTIFICATE_SHA256`](SIGNING_CERTIFICATE_SHA2
 through a separately trusted channel:
 
 ```sh
-apksigner verify --verbose --print-certs CipherBoard-0.5.2-release.apk
+apksigner verify --verbose --print-certs CipherBoard-0.5.4-release.apk
 ```
 
 For stable update notifications without giving CipherBoard network access, add
@@ -233,13 +229,13 @@ sensitive use.
 
 | Project fact | Current value |
 | --- | --- |
-| Maturity | Pre-1.0; current version `0.5.2` |
+| Maturity | Pre-1.0; current version `0.5.4` |
 | Application ID | `org.cipherboard.securekeyboard` |
 | Android baseline | `minSdk 23`, `targetSdk 36`; acceptance target is current GrapheneOS |
 | Release ABI | `arm64-v8a`; debug builds also include `x86_64` for emulators |
 | Runtime network | No Internet or network-state permission; no runtime network feature |
 | Interface languages | English and Russian |
-| Latest notes | [CipherBoard 0.5.2](docs/releases/v0.5.2.md) |
+| Latest notes | [CipherBoard 0.5.4](docs/releases/v0.5.4.md) |
 
 CipherBoard is an unofficial modified fork of HeliBoard. It is not an official
 HeliBoard release and is not endorsed or supported by the HeliBoard project.

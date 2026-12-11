@@ -4,18 +4,19 @@ All notable CipherBoard changes are documented in this file. The project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from version 0.1.0.
 Pre-1.0 releases may contain compatibility changes that require re-pairing.
 
-## Unreleased
+## [0.5.4] - 2026-12-11
 
 - Make clipboard instrumentation wait up to 30 seconds for window focus,
   re-foregrounding its owned task and dismissing system dialogs while it waits,
   and report the system's focused window on timeout. Build test APKs before the
   CI emulator starts and settle it before tests run.
-- Rotate the release signing key. The previous key was lost, so 0.5.3 cannot
-  update an existing install: uninstall CipherBoard (its keys and pairs are
-  lost and must be re-paired) and install the new APK. New certificate
+- Rotate the release signing key. The previous key was lost, so 0.5.4
+  cannot update an install signed with the old key: uninstall CipherBoard
+  (its keys and pairs are lost and must be re-paired) and install the new APK. New certificate
   SHA-256: `7cc29b1bae984016080806bedb73699bf566f8a1772c32afad319e8c667fbe4c`
   (previous: `c3b770778fb255c0ed9c025b468fe0592352fedf0e5f9e1580d4e8529e9e27b8`).
-- Bump to 0.5.3 (version code 50300).
+- Bump to 0.5.4 (version code 50400). 0.5.3 was an unpublished internal build;
+  0.5.4 is the first public release signed with the new key.
 - Keep offline dictation listening through natural pauses: it now finishes
   after six seconds of silence (was 0.7 seconds after a Vosk endpoint) or on a
   tap, with a five-minute hard limit instead of 60 seconds.
@@ -50,8 +51,6 @@ Pre-1.0 releases may contain compatibility changes that require re-pairing.
 - Remove known vulnerable test transitive versions through Robolectric 4.17 and
   a test-only Guava floor. Regenerate the complete application dependency locks.
 - Document the SDK/AGP/minSdk constraints on deferred major dependency migrations.
-
-No application release is published by this maintenance entry.
 
 ## [0.5.2] - 2026-08-28
 
@@ -353,6 +352,7 @@ No application release is published by this maintenance entry.
   Android security audit. Physical GrapheneOS, StrongBox, TEE-only, live-camera
   pairing, and hostile-device validation remain necessary before high-risk use.
 
+[0.5.4]: https://github.com/bglglzd/CipherBoard/releases/tag/v0.5.4
 [0.5.1]: https://github.com/bglglzd/CipherBoard/releases/tag/v0.5.1
 [0.5.0]: https://github.com/bglglzd/CipherBoard/releases/tag/v0.5.0
 [0.4.2]: https://github.com/bglglzd/CipherBoard/releases/tag/v0.4.2

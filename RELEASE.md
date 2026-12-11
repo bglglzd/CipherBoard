@@ -69,8 +69,8 @@ called out explicitly in the release notes (see below).
 ## Signing-key loss or rotation
 
 Android cannot update an app across signing certificates, so a new key breaks
-in-place updates for every existing installation. The 0.5.3 rotation (previous
-key lost) followed this procedure:
+in-place updates for every existing installation. The rotation made in 0.5.3 and
+first published in 0.5.4 (previous key lost) followed this procedure:
 
 1. Create a new keystore as described under Signing Material and back it up.
 2. Replace the pin in `SIGNING_CERTIFICATE_SHA256` in its own commit, with no
