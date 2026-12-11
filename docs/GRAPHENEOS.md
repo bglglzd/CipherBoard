@@ -71,8 +71,9 @@ application ID and signing certificate match and the version code increases.
 If Android reports a signature conflict, stop and investigate. Do not uninstall
 the trusted installation to bypass the warning.
 
-One-time exception: 0.5.3 is signed with a new release key because the previous
-one was lost, so Android cannot update 0.5.2 or older in place. Moving to 0.5.3
+One-time exception: 0.5.4, the first public release after 0.5.2 (0.5.3 was not
+published), is signed with a new release key because the previous one was
+lost, so Android cannot update 0.5.2 or older in place. Moving to 0.5.4
 requires uninstalling CipherBoard, which erases the Vault (local identity and
 all pairs); re-pair every contact in person via QR afterwards. Before
 installing, compare the APK's certificate SHA-256 with the new pin in
