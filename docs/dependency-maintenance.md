@@ -12,6 +12,7 @@ AGP 8.13.2, Temurin 21 and its existing runtime permissions.
 | Tests | Robolectric 4.17, Mockito 5.24.0, proptest 1.12.0 | Compatible test tools; Robolectric brings patched Bouncy Castle 1.85. |
 | Unit-test JVM | Robolectric's documented JDK 17+ module openings | Applied only to the three Robolectric unit-test JVMs; no Android/runtime permission change. |
 | Test-only Guava | 33.8.0-jre constraint in all three Robolectric modules | Robolectric 4.17 still requests affected 33.6.0-jre; the floor addresses GHSA-xxph-c9ww-hj94. It does not add Guava to APK runtime. |
+| Robolectric android-all jars | API 28, 34, 35 and 36 `android-all-instrumented` jars, resolved by Gradle from Google's Maven Central mirror, SHA-256 pinned; Robolectric runs offline | Maven Central throttles GitHub runners (HTTP 429), and Robolectric's own test-time download has no retry. On a Robolectric upgrade, update `robolectricAndroidAllSha256` in `build.gradle.kts`: versions from its `DefaultSdkProvider`, checksums from Maven Central's `.sha256` files. A missing jar fails tests naming the file. |
 | CI actions | Verified full-SHA checkout, Java, Python and CodeQL pins | Supported upstream releases; Python 3.12 and Java 21 toolchains remain selected. |
 
 The packageable application graphs remain strictly locked. Refresh all of them
