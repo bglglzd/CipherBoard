@@ -4,6 +4,12 @@ All notable CipherBoard changes are documented in this file. The project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from version 0.1.0.
 Pre-1.0 releases may contain compatibility changes that require re-pairing.
 
+## Unreleased
+
+- Build the release source archive with the same line-ending and mode
+  settings as the published-release verifier on every host, so a release
+  built on Linux matches it as a Windows-built one does.
+
 ## [0.5.4] - 2026-12-11
 
 - Make clipboard instrumentation wait up to 30 seconds for window focus,

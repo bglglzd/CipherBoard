@@ -180,7 +180,8 @@ try {
         }
         $SourceArchive = Join-Path $Staging "$Artifact-$Version-source.tar.gz"
         Invoke-Checked "git" @(
-            "-C", $Root, "archive", "--format=tar.gz",
+            "-C", $Root, "-c", "core.autocrlf=false", "-c", "core.eol=crlf", "-c", "tar.umask=0002",
+            "archive", "--format=tar.gz",
             "--prefix=$Artifact-$Version-source/", "--output=$SourceArchive", $SourceCommit
         )
         Invoke-Checked $Python @(
