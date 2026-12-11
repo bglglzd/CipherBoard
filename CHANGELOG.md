@@ -6,8 +6,9 @@ Pre-1.0 releases may contain compatibility changes that require re-pairing.
 
 ## Unreleased
 
-- Resolve Robolectric's Android jars through Gradle and run Robolectric offline,
-  so unit tests no longer fail when Maven Central refuses a CI runner's download.
+- Resolve Robolectric's Android jars through Gradle from Google's Maven Central
+  mirror, check them against pinned SHA-256 values and run Robolectric offline,
+  so unit tests no longer fail when Maven Central throttles CI runners (HTTP 429).
 
 ## [0.5.4] - 2026-12-11
 
