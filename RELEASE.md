@@ -62,7 +62,30 @@ not recoverable by changing the application password.
 `SIGNING_CERTIFICATE_SHA256` is a public, non-secret pin for the reviewed
 release certificate. Keep it under source review. The release verifier rejects
 a validly signed APK whose signer differs from this pin; changing it is a key-
-continuity event and must never be bundled into an unrelated release.
+continuity event and must never be bundled into an unrelated release. A key
+loss or rotation is the only case in which the pin may change, and it must be
+called out explicitly in the release notes (see below).
+
+## Signing-key loss or rotation
+
+Android cannot update an app across signing certificates, so a new key breaks
+in-place updates for every existing installation. The 0.5.3 rotation (previous
+key lost) followed this procedure:
+
+1. Create a new keystore as described under Signing Material and back it up.
+2. Replace the pin in `SIGNING_CERTIFICATE_SHA256` in its own commit, with no
+   unrelated changes.
+3. Bump `cipherboard.versionCode` and `cipherboard.versionName`.
+4. Add a `CHANGELOG.md` entry that states the new certificate SHA-256 and
+   keeps the old fingerprint recoverable from the pin file's git history.
+5. Add the one-time exception notice to `README.md` and `docs/GRAPHENEOS.md`
+   while keeping the general "never uninstall" rule.
+6. Tell users to uninstall the old build, which erases the Vault (identity and
+   all pairs), install the new APK, and re-pair contacts in person via QR.
+7. Announce the rotation in the release notes as a continuity event.
+
+Old certificate SHA-256: `c3b770778fb255c0ed9c025b468fe0592352fedf0e5f9e1580d4e8529e9e27b8`
+New certificate SHA-256: `7cc29b1bae984016080806bedb73699bf566f8a1772c32afad319e8c667fbe4c`
 
 ## Pre-release Checklist
 

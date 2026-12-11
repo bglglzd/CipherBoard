@@ -16,8 +16,10 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.os.ParcelFileDescriptor;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -27,16 +29,21 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.platform.app.InstrumentationRegistry;
 import helium314.keyboard.latin.R;
 import helium314.keyboard.secure.testfixture.ProcessTextHostActivity;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function1;
@@ -44,6 +51,9 @@ import org.junit.Test;
 
 public final class SecureSurfaceInstrumentationTest {
     private static final long ACTIVITY_TIMEOUT_MILLIS = 8_000L;
+    // A cold, software-rendered emulator can take longer to hand focus to a resumed Activity.
+    private static final long FOCUS_TIMEOUT_MILLIS = 30_000L;
+    private static final long FOCUS_RECOVERY_INTERVAL_MILLIS = 2_000L;
     private static final String HOST_FIELD_SENTINEL = "host-field-must-remain-unchanged";
     private static final String SELECTED_CIPHERTEXT_SENTINEL = "CB1:SelectedCiphertextSentinel_123";
     private static final String CLIPBOARD_CIPHERTEXT_SENTINEL = "CB1:ClipboardCiphertextSentinel_456";
@@ -169,6 +179,7 @@ public final class SecureSurfaceInstrumentationTest {
         ActivityScenario<CiphertextClipboardActivity> scenario = null;
         Throwable primaryFailure = null;
         try {
+            dismissSystemDialogs();
             scenario = ActivityScenario.launch(new Intent(targetContext, CiphertextClipboardActivity.class));
             scenario.onActivity(activity -> {
                 clipboardActivity.set(activity);
@@ -269,11 +280,18 @@ public final class SecureSurfaceInstrumentationTest {
         Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
         instrumentation.runOnMainSync(() -> bringTaskToFront(activity, activity.getTaskId()));
         AtomicBoolean focused = new AtomicBoolean();
+        AtomicLong nextRecovery = new AtomicLong(SystemClock.uptimeMillis() + FOCUS_RECOVERY_INTERVAL_MILLIS);
         try {
-            waitUntil(message, () -> {
+            waitUntil(message, FOCUS_TIMEOUT_MILLIS, () -> {
                 instrumentation.runOnMainSync(() -> focused.set(
                     !activity.isFinishing() && !activity.isDestroyed() && activity.hasWindowFocus()
                 ));
+                if (!focused.get() && SystemClock.uptimeMillis() >= nextRecovery.get()) {
+                    // A system dialog or the shade can hold focus over the resumed owned task.
+                    dismissSystemDialogs();
+                    bringTaskToFront(activity, activity.getTaskId());
+                    nextRecovery.set(SystemClock.uptimeMillis() + FOCUS_RECOVERY_INTERVAL_MILLIS);
+                }
                 return focused.get();
             });
         } catch (AssertionError failure) {
@@ -286,7 +304,53 @@ public final class SecureSurfaceInstrumentationTest {
                     + ", interactive=" + (power != null && power.isInteractive())
                     + ", keyguardLocked=" + (keyguard != null && keyguard.isKeyguardLocked()));
             });
-            throw new AssertionError(message + " (" + state.get() + ")", failure);
+            throw new AssertionError(
+                message + " (" + state.get() + ", systemFocus=" + describeSystemFocus() + ")",
+                failure
+            );
+        }
+    }
+
+    private static void dismissSystemDialogs() {
+        // Best effort, shell-issued: apps may not send ACTION_CLOSE_SYSTEM_DIALOGS on API 31+.
+        // A failure here surfaces as the focus timeout and its systemFocus diagnostics.
+        try {
+            runShellCommand("input keyevent KEYCODE_WAKEUP");
+            runShellCommand("wm dismiss-keyguard");
+            runShellCommand("cmd statusbar collapse");
+            runShellCommand("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS");
+        } catch (IOException ignored) {
+            // Diagnosed by the focus wait.
+        }
+    }
+
+    private static String describeSystemFocus() {
+        try {
+            LinkedHashSet<String> focusLines = new LinkedHashSet<>();
+            for (String line : runShellCommand("dumpsys window").split("\n")) {
+                String trimmed = line.trim();
+                if (trimmed.startsWith("mCurrentFocus=") || trimmed.startsWith("mFocusedApp=")) {
+                    focusLines.add(trimmed);
+                }
+            }
+            return focusLines.isEmpty() ? "unknown" : TextUtils.join("; ", focusLines);
+        } catch (RuntimeException | IOException failure) {
+            return "unavailable: " + failure.getClass().getSimpleName();
+        }
+    }
+
+    private static String runShellCommand(String command) throws IOException {
+        ParcelFileDescriptor output = InstrumentationRegistry.getInstrumentation()
+            .getUiAutomation()
+            .executeShellCommand(command);
+        // Reading to EOF waits for the command to finish.
+        try (InputStream input = new ParcelFileDescriptor.AutoCloseInputStream(output)) {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            for (int read = input.read(buffer); read != -1; read = input.read(buffer)) {
+                bytes.write(buffer, 0, read);
+            }
+            return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
         }
     }
 
@@ -361,7 +425,11 @@ public final class SecureSurfaceInstrumentationTest {
     }
 
     private static void waitUntil(String message, Condition condition) {
-        long deadline = SystemClock.uptimeMillis() + ACTIVITY_TIMEOUT_MILLIS;
+        waitUntil(message, ACTIVITY_TIMEOUT_MILLIS, condition);
+    }
+
+    private static void waitUntil(String message, long timeoutMillis, Condition condition) {
+        long deadline = SystemClock.uptimeMillis() + timeoutMillis;
         while (!condition.getAsBoolean() && SystemClock.uptimeMillis() < deadline) {
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();
             SystemClock.sleep(25);

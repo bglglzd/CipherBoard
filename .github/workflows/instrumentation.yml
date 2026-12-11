@@ -95,6 +95,14 @@ jobs:
           test -r /dev/kvm
           test -w /dev/kvm
 
+      - name: Build app and test APKs
+        # Compiling while the emulator runs starves it of CPU and can leave System UI ANR dialogs holding focus.
+        run: >-
+          ./gradlew --no-daemon --stacktrace
+          :crypto-core:assembleDebugAndroidTest
+          :app:assembleDebug
+          :app:assembleDebugAndroidTest
+
       - name: Run connected tests
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -107,10 +115,18 @@ jobs:
           emulator-options: >-
             -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
             -camera-back none -camera-front none
-          script: >-
-            ./gradlew --no-daemon --stacktrace
-            :crypto-core:connectedDebugAndroidTest
-            :app:connectedDebugAndroidTest
+          # Each script line runs in its own shell. Animations are disabled by disable-animations above.
+          script: |
+            adb wait-for-device
+            timeout 300 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ] && adb shell cmd package list packages >/dev/null 2>&1; do sleep 2; done'
+            adb shell settings put global stay_on_while_plugged_in 7
+            adb shell input keyevent KEYCODE_WAKEUP
+            adb shell wm dismiss-keyguard
+            adb shell input keyevent KEYCODE_HOME
+            adb shell cmd statusbar collapse || true
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+            sleep 10
+            ./gradlew --no-daemon --stacktrace :crypto-core:connectedDebugAndroidTest :app:connectedDebugAndroidTest
 
       - name: Upload instrumentation reports
         if: ${{ always() }}

@@ -66,8 +66,10 @@ The current production build is **CipherBoard 0.5.2** for `arm64-v8a` devices.
 Open the [latest release](https://github.com/bglglzd/CipherBoard/releases/latest)
 for release notes and verification evidence.
 
-Source maintenance listed under [Unreleased](CHANGELOG.md#unreleased), including
-the newer dependency security fixes, is not included in that published APK.
+Changes listed under [Unreleased](CHANGELOG.md#unreleased) are not included in
+that published APK: the release signing-key rotation, longer dictation pauses,
+the Soft themes, the new visual identity, the language switch key, and
+dependency updates.
 
 | Release file | Purpose |
 | --- | --- |
@@ -80,6 +82,18 @@ the newer dependency security fixes, is not included in that published APK.
 > Update in place. Do not uninstall CipherBoard or clear its app data before an
 > update: that destroys the Vault, local identity, contacts, and ratchet state.
 > Stop if Android reports a signing-certificate mismatch.
+
+> [!WARNING]
+> **One-time exception: the 0.5.3 signing-key rotation.** The previous release
+> key was lost, so 0.5.3 is signed with a new key and Android cannot update
+> 0.5.2 or older in place. Moving to 0.5.3 requires uninstalling CipherBoard,
+> which erases its Vault: local identity and all pairs. After installing,
+> re-pair every contact in person via QR. The pin in
+> [`SIGNING_CERTIFICATE_SHA256`](SIGNING_CERTIFICATE_SHA256) was replaced
+> (old and new fingerprints are in the [changelog](CHANGELOG.md#unreleased));
+> verify the new certificate with `apksigner` as described below. Only this
+> announced rotation justifies an uninstall; any other signature mismatch is
+> still a reason to stop.
 
 Verify the APK checksum before installation:
 
