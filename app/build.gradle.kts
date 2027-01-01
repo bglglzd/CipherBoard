@@ -177,8 +177,8 @@ val prepareLicenseAssets by tasks.registering(Sync::class) {
 plugins {
     id("com.android.application")
     kotlin("android")
-    kotlin("plugin.serialization") version "2.3.21"
-    kotlin("plugin.compose") version "2.3.21"
+    kotlin("plugin.serialization") version "2.5.0"
+    kotlin("plugin.compose") version "2.5.0"
 }
 
 android {
@@ -382,18 +382,18 @@ dependencies {
     implementation(project(":crypto-core"))
     implementation(project(":pairing"))
     implementation(project(":secure-storage"))
-    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.biometric:biometric:1.4.0")
     // FragmentActivity + Activity Result APIs require Fragment >= 1.3; use the current stable line.
-    implementation("androidx.fragment:fragment-ktx:1.9.1")
+    implementation("androidx.fragment:fragment-ktx:1.9.2")
 
     // androidx
-    implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation("androidx.autofill:autofill:1.3.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
 
     // kotlin
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     // Offline speech recognition. The Russian and English models are packaged as APK assets.
     implementation("com.alphacephei:vosk-android:0.3.75")
@@ -406,15 +406,15 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     "debugCompileOnly"("androidx.compose.ui:ui-tooling")
     "debugNoMinifyCompileOnly"("androidx.compose.ui:ui-tooling")
-    implementation("androidx.navigation:navigation-compose:2.9.8")
+    implementation("androidx.navigation:navigation-compose:2.10.2")
     implementation("sh.calvin.reorderable:reorderable:3.1.0") // for easier re-ordering
-    implementation("com.github.skydoves:colorpicker-compose:1.1.3") // for user-defined colors
+    implementation("com.github.skydoves:colorpicker-compose:1.3.0") // for user-defined colors
 
     // test
     testImplementation(kotlin("test"))
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.mockito:mockito-core:5.24.0")
-    testImplementation("org.robolectric:robolectric:4.17")
+    testImplementation("org.mockito:mockito-core:5.25.0")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     constraints {
         testImplementation("com.google.guava:guava:33.8.0-jre") {
             because("Robolectric's older transitive Guava is affected by GHSA-xxph-c9ww-hj94")
@@ -422,12 +422,12 @@ dependencies {
     }
     testImplementation("androidx.test:runner:1.7.0")
     testImplementation("androidx.test:core:1.7.0")
-    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.81.0") // screenshot tests, test-only
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.82.0") // screenshot tests, test-only
 
     androidTestImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:core:1.7.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.concurrent:concurrent-futures-ktx:1.2.0")
-    androidTestImplementation("com.google.errorprone:error_prone_annotations:2.53.0")
+    androidTestImplementation("com.google.errorprone:error_prone_annotations:2.54.0")
     "debugImplementation"("androidx.concurrent:concurrent-futures-ktx:1.2.0")
 }
